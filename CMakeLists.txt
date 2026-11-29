@@ -9,6 +9,12 @@ if(NOT CMAKE_C_COMPILER_ID MATCHES "Clang")
     message(FATAL_ERROR "Use Clang, no: ${CMAKE_C_COMPILER_ID}")
 endif()
 
+if(CMAKE_C_COMPILER_VERSION VERSION_LESS "18.0")
+    set(PRE_C23_COMPAT_FLAG "-Wno-pre-c2x-compat")
+else()
+    set(PRE_C23_COMPAT_FLAG "-Wno-pre-c23-compat")
+endif()
+
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 execute_process(
     COMMAND ${CMAKE_COMMAND} -E create_symlink
@@ -20,7 +26,7 @@ option(PBAL_WERROR "werror" ON)
 
 add_compile_options(
     -Weverything
-    -Wno-pre-c23-compat
+    ${PRE_C23_COMPAT_FLAG}
     -fcolor-diagnostics
     -Wno-padded
     -Wno-unsafe-buffer-usage
