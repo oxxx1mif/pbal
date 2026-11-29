@@ -1,0 +1,15 @@
+build/
+.clangd
+.cache
+*.cxx
+*.a
+*.so
+*.dll
+*.o
+.vs-code/
+.vscode/
+.idea/
+compile_commands.json
+cmake-build-debug
+cmake-build-release
+out/

@@ -1,0 +1,118 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
+      "name": "debug-lldb",
+      "displayName": "debug: lldb",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_C_FLAGS": "-O0 -g3 -gdwarf-5 -fstandalone-debug -fno-inline -fno-omit-frame-pointer"
+      }
+    },
+    {
+      "name": "debug-valgrind",
+      "displayName": "debug: valgrind",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_C_FLAGS": "-O0 -g -gdwarf-4 -fno-inline -fno-omit-frame-pointer"
+      }
+    },
+    {
+      "name": "debug-cppcheck",
+      "displayName": "debug: cppcheck",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_C_FLAGS": "-O0 -g"
+      }
+    },
+    {
+      "name": "debug-asan",
+      "displayName": "debug: address + leak",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_C_FLAGS": "-O1 -g -fsanitize=address,leak -fno-sanitize-recover=all -fno-omit-frame-pointer"
+      }
+    },
+    {
+      "name": "debug-ubsan",
+      "displayName": "debug: undefined behavior",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_C_FLAGS": "-O1 -g -fsanitize=undefined -fno-sanitize-recover=all -fno-omit-frame-pointer"
+      }
+    },
+    {
+      "name": "debug-tsan",
+      "displayName": "debug: data races",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_C_FLAGS": "-O1 -g -fsanitize=thread -fno-sanitize-recover=all -fno-omit-frame-pointer"
+      }
+    },
+    {
+      "name": "debug-msan",
+      "displayName": "debug: uninitialized memory",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_C_FLAGS": "-O1 -g -fsanitize=memory -fsanitize-memory-track-origins=2 -fno-sanitize-recover=all -fno-omit-frame-pointer"
+      }
+    },
+    {
+      "name": "debug-full",
+      "displayName": "debug: full san",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_C_FLAGS": "-O1 -g3 -fstandalone-debug -fsanitize=address,undefined,leak -fno-sanitize-recover=all -fno-omit-frame-pointer"
+      }
+    },
+    {
+      "name": "drelease",
+      "displayName": "drelease",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_C_FLAGS": "-O2 -g -fno-omit-frame-pointer"
+      }
+    },
+    {
+      "name": "release",
+      "displayName": "release",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_FLAGS": "-O3 -march=native -mtune=native -fomit-frame-pointer",
+        "CMAKE_INTERPROCEDURAL_OPTIMIZATION": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "debug-lldb",     "configurePreset": "debug-lldb" },
+    { "name": "debug-valgrind", "configurePreset": "debug-valgrind" },
+    { "name": "debug-cppcheck", "configurePreset": "debug-cppcheck" },
+    { "name": "debug-asan",     "configurePreset": "debug-asan" },
+    { "name": "debug-ubsan",    "configurePreset": "debug-ubsan" },
+    { "name": "debug-tsan",     "configurePreset": "debug-tsan" },
+    { "name": "debug-msan",     "configurePreset": "debug-msan" },
+    { "name": "debug-full",     "configurePreset": "debug-full" },
+    { "name": "drelease",       "configurePreset": "drelease" },
+    { "name": "release",        "configurePreset": "release" }
+  ]
+}

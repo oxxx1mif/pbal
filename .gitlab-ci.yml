@@ -1,0 +1,92 @@
+image: ubuntu:22.04
+
+stages:
+  - build
+#  - test
+
+variables:
+  DEBIAN_FRONTEND: noninteractive
+  CC: clang
+
+before_script:
+  - apt-get update -qq
+  - apt-get install -y -qq clang-17 ninja-build cmake > /dev/null
+  - update-alternatives --install /usr/bin/clang clang /usr/bin/clang-17 100
+  - update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-17 100
+  - clang --version
+
+cache:
+  paths:
+    - build/
+
+debug-asan:
+  stage: build
+  script:
+    - cmake --preset=debug-asan
+    - cmake --build --preset=debug-asan
+  artifacts:
+    paths:
+      - build/debug-asan/
+    expire_in: 1 hour
+
+debug-ubsan:
+  stage: build
+  script:
+    - cmake --preset=debug-ubsan
+    - cmake --build --preset=debug-ubsan
+  artifacts:
+    paths:
+      - build/debug-ubsan/
+    expire_in: 1 hour
+
+debug-tsan:
+  stage: build
+  script:
+    - cmake --preset=debug-tsan
+    - cmake --build --preset=debug-tsan
+  artifacts:
+    paths:
+      - build/debug-tsan/
+    expire_in: 1 hour
+
+debug-msan:
+  stage: build
+  script:
+    - cmake --preset=debug-msan
+    - cmake --build --preset=debug-msan
+  artifacts:
+    paths:
+      - build/debug-msan/
+    expire_in: 1 hour
+
+debug-full:
+  stage: build
+  script:
+    - cmake --preset=debug-full
+    - cmake --build --preset=debug-full
+  artifacts:
+    paths:
+      - build/debug-full/
+    expire_in: 1 hour
+
+drelease:
+  stage: build
+  script:
+    - cmake --preset=drelease
+    - cmake --build --preset=drelease
+  artifacts:
+    paths:
+      - build/drelease/
+    expire_in: 1 week
+
+release:
+  stage: build
+  script:
+    - cmake --preset=release
+    - cmake --build --preset=release
+  artifacts:
+    paths:
+      - build/release/
+    expire_in: 1 month
+    
+# TODO: tests
