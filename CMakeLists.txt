@@ -29,6 +29,7 @@ add_compile_options(
     ${PRE_C23_COMPAT_FLAG}
     -Wno-pre-c11-compat
     -Wno-c++98-compat
+    -Wno-gnu-folding-constant
     -fcolor-diagnostics
     -Wno-padded
     -Wno-unsafe-buffer-usage
