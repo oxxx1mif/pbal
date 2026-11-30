@@ -44,3 +44,18 @@ static_assert(alignof(NttRoot) == 8);
 static_assert(offsetof(NttRoot, zeta_prime) == 4);
 
 static_assert(sizeof(unsigned _BitInt(128)) == 16);
+
+typedef unsigned _BitInt(128) uint128_t;
+
+static constexpr uint32_t MOD_MAX_BITS = 30U;
+[[maybe_unused]] static constexpr uint32_t MOD_MAX_VAL = (1U << MOD_MAX_BITS);
+
+#define MODULUS_MAKE(prime_val)                                                \
+  ((Modulus){.mu = (uint64_t)(((uint128_t)1U << 64U) / (uint32_t)(prime_val)), \
+             .p = (uint32_t)(prime_val),                                       \
+             .two_p = (uint32_t)(prime_val) * 2U})
+
+#define NTT_ROOT_MAKE(zeta_val, prime_val)                            \
+  ((NttRoot){.zeta = (uint32_t)(zeta_val),                            \
+             .zeta_prime = (uint32_t)(((uint64_t)(zeta_val) << 32U) / \
+                                      (uint32_t)(prime_val))})

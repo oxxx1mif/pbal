@@ -27,6 +27,8 @@ option(PBAL_WERROR "werror" ON)
 add_compile_options(
     -Weverything
     ${PRE_C23_COMPAT_FLAG}
+    -Wno-pre-c11-compat
+    -Wno-c++98-compat
     -fcolor-diagnostics
     -Wno-padded
     -Wno-unsafe-buffer-usage
@@ -51,3 +53,10 @@ if(CMAKE_INTERPROCEDURAL_OPTIMIZATION)
 endif()
 
 add_subdirectory(math)
+
+option(PBAL_BUILD_TESTS "Tests" ON)
+if(PBAL_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(math/tests)
+endif()
+

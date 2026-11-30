@@ -114,5 +114,17 @@
     { "name": "debug-full",     "configurePreset": "debug-full" },
     { "name": "drelease",       "configurePreset": "drelease" },
     { "name": "release",        "configurePreset": "release" }
+  ],
+    "testPresets": [
+    {
+      "name": "debug-full",
+      "configurePreset": "debug-full",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "release",
+      "configurePreset": "release",
+      "output": { "outputOnFailure": true }
+    }
   ]
 }

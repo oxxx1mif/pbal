@@ -2,7 +2,7 @@ image: ubuntu:24.04
 
 stages:
   - build
-#  - test
+  - test
 
 variables:
   DEBIAN_FRONTEND: noninteractive
@@ -10,9 +10,9 @@ variables:
 
 before_script:
   - apt-get update -qq
-  - apt-get install -y -qq clang-17 ninja-build cmake > /dev/null
-  - update-alternatives --install /usr/bin/clang clang /usr/bin/clang-17 100
-  - update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-17 100
+  - apt-get install -y -qq clang-19 ninja-build cmake > /dev/null
+  - update-alternatives --install /usr/bin/clang clang /usr/bin/clang-19 100
+  - update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-19 100
   - clang --version
 
 cache:
@@ -88,5 +88,34 @@ release:
     paths:
       - build/release/
     expire_in: 1 month
-    
-# TODO: tests
+
+.test_template: &test_template
+  stage: test
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq cmake > /dev/null
+  cache: []
+
+test:debug-full:
+  <<: *test_template
+  needs: [debug-full]
+  script:
+    - ctest --test-dir build/debug-full --output-on-failure
+
+test:debug-tsan:
+  <<: *test_template
+  needs: [debug-tsan]
+  script:
+    - ctest --test-dir build/debug-tsan --output-on-failure
+
+test:debug-msan:
+  <<: *test_template
+  needs: [debug-msan]
+  script:
+    - ctest --test-dir build/debug-msan --output-on-failure
+
+test:release:
+  <<: *test_template
+  needs: [release]
+  script:
+    - ctest --test-dir build/release --output-on-failure
+
