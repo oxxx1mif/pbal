@@ -24,9 +24,9 @@
 #include <stdint.h>
 
 typedef struct Modulus {
-  alignas(16) uint64_t mu;
-  uint32_t p;
-  uint32_t two_p;
+  alignas(16) uint64_t mu;  ///< floor(2^64 / p)
+  uint32_t p;               ///< (p < 2^30)
+  uint32_t two_p;           ///< (2 * p)
 } Modulus;
 
 static_assert(sizeof(Modulus) == 16);
@@ -35,8 +35,8 @@ static_assert(offsetof(Modulus, p) == 8);
 static_assert(offsetof(Modulus, two_p) == 12);
 
 typedef struct NttRoot {
-  alignas(8) uint32_t zeta;
-  uint32_t zeta_prime;
+  alignas(8) uint32_t zeta;  ///< root of unity modulo p
+  uint32_t zeta_prime;       ///< floor(zeta * 2^32 / p)
 } NttRoot;
 
 static_assert(sizeof(NttRoot) == 8);
@@ -50,11 +50,20 @@ typedef unsigned _BitInt(128) uint128_t;
 static constexpr uint32_t MOD_MAX_BITS = 30U;
 [[maybe_unused]] static constexpr uint32_t MOD_MAX_VAL = (1U << MOD_MAX_BITS);
 
+/**
+ * @brief Modulus constructor
+ * @param prime_val a prime number (prime_val > 0 and prime_val < MOD_MAX_VAL)
+ */
 #define MODULUS_MAKE(prime_val)                                                \
   ((Modulus){.mu = (uint64_t)(((uint128_t)1U << 64U) / (uint32_t)(prime_val)), \
              .p = (uint32_t)(prime_val),                                       \
              .two_p = (uint32_t)(prime_val) * 2U})
 
+/**
+ * @brief NttRoot constructor
+ * @param zeta_val root of unity (0 <= zeta_val < prime_val)
+ * @param prime_val prime modulus p (> 0)
+ */
 #define NTT_ROOT_MAKE(zeta_val, prime_val)                            \
   ((NttRoot){.zeta = (uint32_t)(zeta_val),                            \
              .zeta_prime = (uint32_t)(((uint64_t)(zeta_val) << 32U) / \
