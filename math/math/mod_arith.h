@@ -48,7 +48,8 @@ static_assert(sizeof(unsigned _BitInt(128)) == 16);
 typedef unsigned _BitInt(128) uint128_t;
 
 static constexpr uint32_t MOD_MAX_BITS = 30U;
-[[maybe_unused]] static constexpr uint32_t MOD_MAX_VAL = (1U << MOD_MAX_BITS);
+static constexpr uint32_t MOD_MAX_VAL = (1U << MOD_MAX_BITS);
+static constexpr uint32_t MOD_MIN_VAL = 3U;
 
 /**
  * @brief Modulus constructor
