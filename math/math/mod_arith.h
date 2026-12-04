@@ -43,6 +43,17 @@ static_assert(sizeof(NttRoot) == 8);
 static_assert(alignof(NttRoot) == 8);
 static_assert(offsetof(NttRoot, zeta_prime) == 4);
 
+typedef struct PrimeSpec {
+  Modulus mod;
+  uint32_t g;
+  uint32_t max_log2_n;
+} PrimeSpec;
+
+static_assert(sizeof(PrimeSpec) == 32);
+static_assert(alignof(PrimeSpec) == 16);
+static_assert(offsetof(PrimeSpec, g) == 16);
+static_assert(offsetof(PrimeSpec, max_log2_n) == 20);
+
 static_assert(sizeof(unsigned _BitInt(128)) == 16);
 
 typedef unsigned _BitInt(128) uint128_t;
@@ -55,17 +66,27 @@ static constexpr uint32_t MOD_MIN_VAL = 3U;
  * @brief Modulus constructor
  * @param prime_val a prime number (prime_val > 0 and prime_val < MOD_MAX_VAL)
  */
-#define MODULUS_MAKE(prime_val)                                                \
-  ((Modulus){.mu = (uint64_t)(((uint128_t)1U << 64U) / (uint32_t)(prime_val)), \
-             .p = (uint32_t)(prime_val),                                       \
-             .two_p = (uint32_t)(prime_val) * 2U})
+#define MODULUS_MAKE(prime_val)                                               \
+  (Modulus){.mu = (uint64_t)(((uint128_t)1U << 64U) / (uint32_t)(prime_val)), \
+            .p = (uint32_t)(prime_val),                                       \
+            .two_p = (uint32_t)(prime_val) * 2U}
 
 /**
  * @brief NttRoot constructor
  * @param zeta_val root of unity (0 <= zeta_val < prime_val)
  * @param prime_val prime modulus p (> 0)
  */
-#define NTT_ROOT_MAKE(zeta_val, prime_val)                            \
-  ((NttRoot){.zeta = (uint32_t)(zeta_val),                            \
-             .zeta_prime = (uint32_t)(((uint64_t)(zeta_val) << 32U) / \
-                                      (uint32_t)(prime_val))})
+#define NTT_ROOT_MAKE(zeta_val, prime_val)                                \
+  (NttRoot) {                                                             \
+    .zeta = (uint32_t)(zeta_val),                                         \
+    .zeta_prime =                                                         \
+        (uint32_t)(((uint64_t)(zeta_val) << 32U) / (uint32_t)(prime_val)) \
+  }
+
+#define PRIME_SPEC_MAKE(prime_val, g_val, max_log2_n)       \
+  (PrimeSpec) {                                             \
+    .mod = MODULUS_MAKE(prime_val), .g = (uint32_t)(g_val), \
+    .max_log2_n = (uint32_t)(max_log2_n)                    \
+  }
+
+// TODO: refactor make (make, init)
