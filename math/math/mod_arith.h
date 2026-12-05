@@ -62,31 +62,40 @@ static constexpr uint32_t MOD_MAX_BITS = 30U;
 static constexpr uint32_t MOD_MAX_VAL = (1U << MOD_MAX_BITS);
 static constexpr uint32_t MOD_MIN_VAL = 3U;
 
+#define MODULUS_INIT(prime_val)                                      \
+  {.mu = (uint64_t)(((uint128_t)1U << 64U) / (uint32_t)(prime_val)), \
+   .p = (uint32_t)(prime_val),                                       \
+   .two_p = (uint32_t)(prime_val) * 2U}
+
 /**
  * @brief Modulus constructor
  * @param prime_val a prime number (prime_val > 0 and prime_val < MOD_MAX_VAL)
  */
-#define MODULUS_MAKE(prime_val)                                               \
-  (Modulus){.mu = (uint64_t)(((uint128_t)1U << 64U) / (uint32_t)(prime_val)), \
-            .p = (uint32_t)(prime_val),                                       \
-            .two_p = (uint32_t)(prime_val) * 2U}
+#define MODULUS_MAKE(prime_val) ((Modulus)MODULUS_INIT(prime_val))
+
+#define NTT_ROOT_INIT(zeta_val, prime_val) \
+  {.zeta = (uint32_t)(zeta_val),           \
+   .zeta_prime =                           \
+       (uint32_t)(((uint64_t)(zeta_val) << 32U) / (uint32_t)(prime_val))}
 
 /**
  * @brief NttRoot constructor
  * @param zeta_val root of unity (0 <= zeta_val < prime_val)
- * @param prime_val prime modulus p (> 0)
+ * @param zeta_prime prime modulus p (> 0)
  */
-#define NTT_ROOT_MAKE(zeta_val, prime_val)                                \
-  (NttRoot) {                                                             \
-    .zeta = (uint32_t)(zeta_val),                                         \
-    .zeta_prime =                                                         \
-        (uint32_t)(((uint64_t)(zeta_val) << 32U) / (uint32_t)(prime_val)) \
-  }
+#define NTT_ROOT_MAKE(zeta_val, zeta_prime) \
+  ((NttRoot)NTT_ROOT_INIT(zeta_val, zeta_prime))
 
-#define PRIME_SPEC_MAKE(prime_val, g_val, max_log2_n)       \
-  (PrimeSpec) {                                             \
-    .mod = MODULUS_MAKE(prime_val), .g = (uint32_t)(g_val), \
-    .max_log2_n = (uint32_t)(max_log2_n)                    \
-  }
+#define PRIME_SPEC_INIT(prime_val, g_val, max_log2_n) \
+  {.mod = MODULUS_INIT(prime_val),                    \
+   .g = (uint32_t)(g_val),                            \
+   .max_log2_n = (uint32_t)(max_log2_n)}
 
-// TODO: refactor make (make, init)
+/**
+ * @brief PrimeSpec constructor
+ * @param prime_val Proth prime p = c * 2^n + 1 (3 <= prime_val < MOD_MAX_VAL)
+ * @param g_val primitive root modulo p (2 <= g_val < prime_val)
+ * @param max_log2_n max log2(N) such that 2^(max_log2_n + 1) / (p - 1)
+ */
+#define PRIME_SPEC_MAKE(prime_val, g_val, max_log2_n) \
+  ((PrimeSpec)PRIME_SPEC_INIT(prime_val, g_val, max_log2_n))
