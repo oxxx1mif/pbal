@@ -20,6 +20,7 @@
 
 #include <assert.h>
 #include <stdalign.h>
+#include <stdckdint.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -156,3 +157,47 @@ static_assert(RNS_MAX_LOG2_N <= PRIME_998244353.max_log2_n &&
               RNS_MAX_LOG2_N <= PRIME_1004535809.max_log2_n &&
               RNS_MAX_LOG2_N <= PRIME_469762049.max_log2_n);
 static_assert(RNS_MODULI_PRODUCT > ((uint128_t)1U << 88U));
+
+[[nodiscard]] static inline bool mod_is_valid(Modulus mod) {
+  if (mod.p < MOD_MIN_VAL || mod.p >= MOD_MAX_VAL) {
+    return false;
+  }
+  if ((mod.p & 1U) == 0U) {
+    return false;
+  }
+  if (mod.two_p != mod.p * 2U) {
+    return false;
+  }
+
+  constexpr uint128_t TWO_POW_64 = (uint128_t)1U << 64U;
+  const uint128_t p_wide = (uint128_t)mod.p;
+  const uint128_t mu_wide = (uint128_t)mod.mu;
+
+  return (mu_wide * p_wide <= TWO_POW_64) &&
+         ((mu_wide + 1U) * p_wide > TWO_POW_64);
+}
+
+/**
+ * @brief (a + b) mod p
+ * @param a first operand (0 <= a < mod.p)
+ * @param b second operand (0 <= b < mod.p)
+ * @param mod validated prime modulus
+ * @return canonical sum in [0, mod.p - 1]
+ */
+[[nodiscard]] static inline uint32_t mod_add(uint32_t a, uint32_t b,
+                                             Modulus mod) {
+  assert(mod_is_valid(mod));
+  assert(a < mod.p && b < mod.p);
+
+  uint32_t sum = 0U;
+  [[maybe_unused]] const bool overflow = ckd_add(&sum, a, b);
+  assert(!overflow);
+
+  uint32_t res = 0U;
+  const bool borrow = ckd_sub(&res, sum, mod.p);
+  const uint32_t mask = 0U - (uint32_t)borrow;
+  const uint32_t out = res + (mod.p & mask);
+
+  assert(out == (uint32_t)(((uint64_t)a + (uint64_t)b) % mod.p));
+  return out;
+}
