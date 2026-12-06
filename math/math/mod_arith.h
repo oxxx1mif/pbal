@@ -109,35 +109,6 @@ static constexpr PrimeSpec PRIME_1004535809 =
 static constexpr PrimeSpec PRIME_469762049 =
     PRIME_SPEC_INIT(469762049U, 3U, 25U);
 
-#if 0
-// 998244353
-static_assert(PRIME_998244353.mod.p >= MOD_MIN_VAL &&
-              PRIME_998244353.mod.p < MOD_MAX_VAL);
-static_assert((PRIME_998244353.mod.p & 1U) == 1U);
-static_assert(((PRIME_998244353.mod.p - 1U) %
-               (1U << (PRIME_998244353.max_log2_n + 1U))) == 0U);
-static_assert(PRIME_998244353.g >= 2U &&
-              PRIME_998244353.g < PRIME_998244353.mod.p);
-
-// 1004535809
-static_assert(PRIME_1004535809.mod.p >= MOD_MIN_VAL &&
-              PRIME_1004535809.mod.p < MOD_MAX_VAL);
-static_assert((PRIME_1004535809.mod.p & 1U) == 1U);
-static_assert(((PRIME_1004535809.mod.p - 1U) %
-               (1U << (PRIME_1004535809.max_log2_n + 1U))) == 0U);
-static_assert(PRIME_1004535809.g >= 2U &&
-              PRIME_1004535809.g < PRIME_1004535809.mod.p);
-
-// 469762049
-static_assert(PRIME_469762049.mod.p >= MOD_MIN_VAL &&
-              PRIME_469762049.mod.p < MOD_MAX_VAL);
-static_assert((PRIME_469762049.mod.p & 1U) == 1U);
-static_assert(((PRIME_469762049.mod.p - 1U) %
-               (1U << (PRIME_469762049.max_log2_n + 1U))) == 0U);
-static_assert(PRIME_469762049.g >= 2U &&
-              PRIME_469762049.g < PRIME_469762049.mod.p);
-#endif
-
 // 998244353
 static_assert(PRIME_998244353.mod.p >= MOD_MIN_VAL &&
               (PRIME_998244353.mod.p >> MOD_MAX_BITS) == 0U);

@@ -19,6 +19,7 @@
 #include <inttypes.h>
 #include <stdalign.h>
 #include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -188,16 +189,164 @@ static void test_array_alignment_and_expressions(void) {
   }
 }
 
+static void test_uint128_capabilities(void) {
+  CHECK(sizeof(uint128_t) == 16);
+
+  uint128_t one = 1;
+  uint128_t two_pow_64 = one << 64;
+
+  CHECK((two_pow_64 >> 64) == 1);
+  CHECK((two_pow_64 >> 63) == 2);
+
+  uint128_t all_ones =
+      ((uint128_t)0xFFFFFFFFFFFFFFFFULL << 64) | 0xFFFFFFFFFFFFFFFFULL;
+  CHECK(all_ones + 1 == 0);
+
+  uint128_t a = ((uint128_t)1 << 64) - 1;  // 2^64 - 1
+  uint128_t b = 2;
+  uint128_t c = a * b;
+  CHECK(c == (((uint128_t)1 << 65) - 2));
+}
+
+static void test_prime_spec_exact_values(void) {
+  // 998244353 = 119 * 2^23 + 1
+  CHECK(PRIME_998244353.mod.p == 998244353U);
+  CHECK(PRIME_998244353.mod.two_p == 1996488706U);
+  CHECK(PRIME_998244353.mod.mu == 18479187002ULL);
+  CHECK(PRIME_998244353.g == 3U);
+  CHECK(PRIME_998244353.max_log2_n == 22U);
+
+  // 1004535809 = 479 * 2^21 + 1
+  CHECK(PRIME_1004535809.mod.p == 1004535809U);
+  CHECK(PRIME_1004535809.mod.two_p == 2009071618U);
+  CHECK(PRIME_1004535809.mod.mu == 18363450967ULL);
+  CHECK(PRIME_1004535809.g == 3U);
+  CHECK(PRIME_1004535809.max_log2_n == 20U);
+
+  // 469762049 = 7 * 2^26 + 1
+  CHECK(PRIME_469762049.mod.p == 469762049U);
+  CHECK(PRIME_469762049.mod.two_p == 939524098U);
+  CHECK(PRIME_469762049.mod.mu == 39268272336ULL);
+  CHECK(PRIME_469762049.g == 3U);
+  CHECK(PRIME_469762049.max_log2_n == 25U);
+}
+
+static void test_rns_integrity(void) {
+  CHECK(RNS_NUM_MODULI == 3U);
+  CHECK(RNS_MAX_LOG2_N == 20U);
+
+  CHECK(RNS_PRIMES[0].mod.p == PRIME_998244353.mod.p);
+  CHECK(RNS_PRIMES[1].mod.p == PRIME_1004535809.mod.p);
+  CHECK(RNS_PRIMES[2].mod.p == PRIME_469762049.mod.p);
+
+  CHECK(RNS_PRIMES[0].mod.p != RNS_PRIMES[1].mod.p);
+  CHECK(RNS_PRIMES[1].mod.p != RNS_PRIMES[2].mod.p);
+  CHECK(RNS_PRIMES[0].mod.p != RNS_PRIMES[2].mod.p);
+
+  uint128_t expected_product = (uint128_t)PRIME_998244353.mod.p *
+                               (uint128_t)PRIME_1004535809.mod.p *
+                               (uint128_t)PRIME_469762049.mod.p;
+  CHECK(RNS_MODULI_PRODUCT == expected_product);
+
+  uint128_t two_pow_88 = ((uint128_t)1U) << 88U;
+  CHECK(RNS_MODULI_PRODUCT > two_pow_88);
+
+  for (size_t i = 0; i < RNS_NUM_MODULI; ++i) {
+    const PrimeSpec* spec = &RNS_PRIMES[i];
+    CHECK(spec->mod.p >= MOD_MIN_VAL);
+    CHECK(spec->mod.p < MOD_MAX_VAL);
+    CHECK((spec->mod.p & 1U) == 1U);
+    CHECK(spec->g >= 2U && spec->g < spec->mod.p);
+    CHECK(RNS_MAX_LOG2_N <= spec->max_log2_n);
+
+    // (p - 1) 2^(max_log2_n + 1)
+    uint32_t divisor = 1U << (spec->max_log2_n + 1U);
+    CHECK((spec->mod.p - 1U) % divisor == 0U);
+  }
+}
+
+static void test_zeta_prime_symmetry(void) {
+  uint32_t p = 998244353U;
+  NttRoot root_one = NTT_ROOT_MAKE(1U, p);
+  NttRoot root_max = NTT_ROOT_MAKE(p - 1U, p);
+  CHECK(root_one.zeta_prime + root_max.zeta_prime == 0xFFFFFFFFU);
+
+  p = 1004535809U;
+  root_one = NTT_ROOT_MAKE(1U, p);
+  root_max = NTT_ROOT_MAKE(p - 1U, p);
+  CHECK(root_one.zeta_prime + root_max.zeta_prime == 0xFFFFFFFFU);
+
+  p = 469762049U;
+  root_one = NTT_ROOT_MAKE(1U, p);
+  root_max = NTT_ROOT_MAKE(p - 1U, p);
+  CHECK(root_one.zeta_prime + root_max.zeta_prime == 0xFFFFFFFFU);
+}
+
+static void test_macro_expression_safety(void) {
+  uint32_t x = 998244350U;
+  uint32_t y = 3U;
+
+  Modulus m = MODULUS_MAKE(x + y);
+  CHECK(m.p == 998244353U);
+  CHECK(m.two_p == 1996488706U);
+  CHECK(m.mu == 18479187002ULL);
+
+  NttRoot r = NTT_ROOT_MAKE(1U + 2U, x + y);
+  CHECK(r.zeta == 3U);
+  CHECK(r.zeta_prime == 12U);
+
+  PrimeSpec spec = PRIME_SPEC_MAKE(17U, 2U + 1U, 3U + 1U);
+  CHECK(spec.mod.p == 17U);
+  CHECK(spec.mod.two_p == 34U);
+  CHECK(spec.mod.mu == 1085102592571150095ULL);  // floor(2^64 / 17)
+  CHECK(spec.g == 3U);
+  CHECK(spec.max_log2_n == 4U);
+}
+
+static void test_runtime_layout_verification(void) {
+  CHECK(sizeof(Modulus) == 16);
+  CHECK(alignof(Modulus) == 16);
+  CHECK(offsetof(Modulus, mu) == 0);
+  CHECK(offsetof(Modulus, p) == 8);
+  CHECK(offsetof(Modulus, two_p) == 12);
+
+  CHECK(sizeof(NttRoot) == 8);
+  CHECK(alignof(NttRoot) == 8);
+  CHECK(offsetof(NttRoot, zeta) == 0);
+  CHECK(offsetof(NttRoot, zeta_prime) == 4);
+
+  CHECK(sizeof(PrimeSpec) == 32);
+  CHECK(alignof(PrimeSpec) == 16);
+  CHECK(offsetof(PrimeSpec, mod) == 0);
+  CHECK(offsetof(PrimeSpec, g) == 16);
+  CHECK(offsetof(PrimeSpec, max_log2_n) == 20);
+}
+
 int main(void) {
-  printf("test_exhaustive_small_primes\n");
+  printf("Running test_exhaustive_small_primes...\n");
   test_exhaustive_small_primes();
 
-  printf("test_large_ntt_primes_and_boundaries\n");
+  printf("Running test_large_ntt_primes_and_boundaries...\n");
   test_large_ntt_primes_and_boundaries();
 
-  printf("test_array_alignment_and_expressions\n");
+  printf("Running test_array_alignment_and_expressions...\n");
   test_array_alignment_and_expressions();
 
-  printf("verified\n");
-  return EXIT_SUCCESS;
+  printf("Running test_uint128_capabilities...\n");
+  test_uint128_capabilities();
+
+  printf("Running test_prime_spec_exact_values...\n");
+  test_prime_spec_exact_values();
+
+  printf("Running test_rns_integrity...\n");
+  test_rns_integrity();
+
+  printf("Running test_zeta_prime_symmetry...\n");
+  test_zeta_prime_symmetry();
+
+  printf("Running test_macro_expression_safety...\n");
+  test_macro_expression_safety();
+
+  printf("Running test_runtime_layout_verification...\n");
+  test_runtime_layout_verification();
 }
