@@ -201,3 +201,25 @@ static_assert(RNS_MODULI_PRODUCT > ((uint128_t)1U << 88U));
   assert(out == (uint32_t)(((uint64_t)a + (uint64_t)b) % mod.p));
   return out;
 }
+
+/**
+ * @brief (a - b) mod p
+ * @param a first operand (0 <= a < mod.p)
+ * @param b second operand (0 <= b < mod.p)
+ * @param mod validated prime modulus
+ * @return canonical sub in [0, mod.p -1]
+ */
+[[nodiscard]] static inline uint32_t mod_sub(uint32_t a, uint32_t b,
+                                             Modulus mod) {
+  assert(mod_is_valid(mod));
+  assert(a < mod.p && b < mod.p);
+
+  uint32_t diff = 0U;
+  const bool borrow = ckd_sub(&diff, a, b);
+  const uint32_t mask = 0U - (uint32_t)borrow;
+  const uint32_t out = diff + (mod.p & mask);
+
+  assert(out ==
+         (uint32_t)(((uint64_t)a + (uint64_t)mod.p - (uint64_t)b) % mod.p));
+  return out;
+}
