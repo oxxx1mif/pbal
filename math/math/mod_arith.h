@@ -223,3 +223,24 @@ static_assert(RNS_MODULI_PRODUCT > ((uint128_t)1U << 88U));
          (uint32_t)(((uint64_t)a + (uint64_t)mod.p - (uint64_t)b) % mod.p));
   return out;
 }
+
+/**
+ * @brief (-a) mod p
+ * @param a operand (0 <= a < mod.p)
+ * @param mod validated prime modulus
+ * @return canonical additive inverse in [0, mod.p - 1]
+ */
+[[nodiscard]] static inline uint32_t mod_neg(uint32_t a, Modulus mod) {
+  assert(mod_is_valid(mod));
+  assert(a < mod.p);
+
+  uint32_t diff = 0U;
+  [[maybe_unused]] const bool borrow = ckd_sub(&diff, mod.p, a);
+  assert(!borrow);
+
+  const uint32_t mask = 0U - (uint32_t)(a != 0U);
+  const uint32_t out = diff & mask;
+
+  assert(out == (uint32_t)(((uint64_t)mod.p - (uint64_t)a) % mod.p));
+  return out;
+}
