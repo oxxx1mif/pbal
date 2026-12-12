@@ -244,3 +244,28 @@ static_assert(RNS_MODULI_PRODUCT > ((uint128_t)1U << 88U));
   assert(out == (uint32_t)(((uint64_t)mod.p - (uint64_t)a) % mod.p));
   return out;
 }
+
+/**
+ * @brief (a * b) mod p using Barrett reduction
+ * @param a first operand (0 <= a < mod.p)
+ * @param b second operand (0 <= b < mod.p)
+ * @param mod validated prime modulus (p < 2^30)
+ * @return canonical product in [0, mod.p - 1]
+ */
+[[nodiscard]] static inline uint32_t mod_mul_barrett(uint32_t a, uint32_t b,
+                                                     Modulus mod) {
+  assert(mod_is_valid(mod));
+  assert(a < mod.p && b < mod.p);
+
+  const uint64_t x = (uint64_t)a * (uint64_t)b;
+  const uint64_t q_hat = (uint64_t)(((uint128_t)x * (uint128_t)mod.mu) >> 64U);
+  const uint32_t r_tilde = (uint32_t)(x - q_hat * (uint64_t)mod.p);
+
+  uint32_t res = 0U;
+  const bool borrow = ckd_sub(&res, r_tilde, mod.p);
+  const uint32_t mask = 0U - (uint32_t)borrow;
+  const uint32_t out = res + (mod.p & mask);
+
+  assert(out == (uint32_t)(x % (uint64_t)mod.p));
+  return out;
+}
