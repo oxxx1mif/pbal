@@ -7,13 +7,23 @@ stages:
 variables:
   DEBIAN_FRONTEND: noninteractive
   CC: clang
+  CXX: clang++
 
 before_script:
   - apt-get update -qq
-  - apt-get install -y -qq clang-19 ninja-build cmake > /dev/null
-  - update-alternatives --install /usr/bin/clang clang /usr/bin/clang-19 100
-  - update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-19 100
+  - apt-get install -y -qq wget gnupg ca-certificates ninja-build > /dev/null
+  - wget -qO - https://apt.kitware.com/keys/kitware-archive-latest.asc | gpg --dearmor -o /usr/share/keyrings/kitware-archive-keyring.gpg
+  - echo 'deb [signed-by=/usr/share/keyrings/kitware-archive-keyring.gpg] https://apt.kitware.com/ubuntu/ noble main' > /etc/apt/sources.list.d/kitware.list
+  - wget -qO - https://apt.llvm.org/llvm-snapshot.gpg.key | gpg --dearmor -o /usr/share/keyrings/llvm-archive-keyring.gpg
+  - echo 'deb [signed-by=/usr/share/keyrings/llvm-archive-keyring.gpg] http://llvm.org llvm-toolchain-noble-22 main' > /etc/apt/sources.list.d/llvm.list
+  - apt-get update -qq
+  - apt-get install -y -qq cmake clang-22 clang-tools-22 lld-22 libc++-22-dev libc++abi-22-dev > /dev/null
+  - update-alternatives --install /usr/bin/clang clang /usr/bin/clang-22 100
+  - update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-22 100
+  - update-alternatives --install /usr/bin/ld.lld ld.lld /usr/bin/ld.lld-22 100
+  - update-alternatives --install /usr/bin/clang-scan-deps clang-scan-deps /usr/bin/clang-scan-deps-22 100
   - clang --version
+  - cmake --version
 
 cache:
   paths:
@@ -92,7 +102,14 @@ release:
 .test_template: &test_template
   stage: test
   before_script:
-    - apt-get update -qq && apt-get install -y -qq cmake > /dev/null
+    - apt-get update -qq
+    - apt-get install -y -qq wget gnupg ca-certificates > /dev/null
+    - wget -qO - https://apt.kitware.com/keys/kitware-archive-latest.asc | gpg --dearmor -o /usr/share/keyrings/kitware-archive-keyring.gpg
+    - echo 'deb [signed-by=/usr/share/keyrings/kitware-archive-keyring.gpg] https://apt.kitware.com/ubuntu/ noble main' > /etc/apt/sources.list.d/kitware.list
+    - wget -qO - https://apt.llvm.org/llvm-snapshot.gpg.key | gpg --dearmor -o /usr/share/keyrings/llvm-archive-keyring.gpg
+    - echo 'deb [signed-by=/usr/share/keyrings/llvm-archive-keyring.gpg] http://llvm.org llvm-toolchain-noble-22 main' > /etc/apt/sources.list.d/llvm.list
+    - apt-get update -qq
+    - apt-get install -y -qq cmake libc++1-22 libc++abi1-22 llvm-22 > /dev/null
   cache: []
 
 test:debug-full:

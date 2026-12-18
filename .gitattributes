@@ -1,12 +1,20 @@
-*.c linguist-language=C
-*.h linguist-language=C
+*.cpp linguist-language=C++
+*.cppm linguist-language=C++
+*.hpp linguist-language=C++
+*.h linguist-language=C++
 
 * text=auto eol=lf
-*.c text eol=lf
+*.cpp text eol=lf
+*.cppm text eol=lf
+*.hpp text eol=lf
 *.h text eol=lf
 CMakeLists.txt text eol=lf
+CMakePresets.json text eol=lf
 *.cmake text eol=lf
+.clangd text eol=lf
 
 build/** linguist-generated=true
 cmake-build-*/** linguist-generated=true
+out/** linguist-generated=true
 third_party/** linguist-vendored=true
+
