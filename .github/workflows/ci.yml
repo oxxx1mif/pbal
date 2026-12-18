@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        preset:
+          - name: debug-lldb
+            retention: 1
+          - name: debug-asan
+            retention: 1
+          - name: debug-ubsan
+            retention: 1
+          - name: debug-tsan
+            retention: 1
+          - name: debug-msan
+            retention: 1
+          - name: debug-full
+            retention: 1
+          - name: drelease
+            retention: 7
+          - name: release
+            retention: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Add Kitware and LLVM repositories
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq wget gnupg ca-certificates ninja-build > /dev/null
+          wget -qO - https://apt.kitware.com/keys/kitware-archive-latest.asc | sudo gpg --dearmor -o /usr/share/keyrings/kitware-archive-keyring.gpg
+          echo 'deb [signed-by=/usr/share/keyrings/kitware-archive-keyring.gpg] https://apt.kitware.com/ubuntu/ noble main' | sudo tee /etc/apt/sources.list.d/kitware.list
+          wget -qO - https://apt.llvm.org/llvm-snapshot.gpg.key | sudo gpg --dearmor -o /usr/share/keyrings/llvm-archive-keyring.gpg
+          echo 'deb [signed-by=/usr/share/keyrings/llvm-archive-keyring.gpg] https://apt.llvm.org/noble/ llvm-toolchain-noble-22 main' | sudo tee /etc/apt/sources.list.d/llvm.list
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq cmake clang-22 clang-tools-22 lld-22 libc++-22-dev libc++abi-22-dev > /dev/null
+          sudo update-alternatives --install /usr/bin/clang clang /usr/bin/clang-22 100
+          sudo update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-22 100
+          sudo update-alternatives --install /usr/bin/ld.lld ld.lld /usr/bin/ld.lld-22 100
+          sudo update-alternatives --install /usr/bin/clang-scan-deps clang-scan-deps /usr/bin/clang-scan-deps-22 100
+          sudo mkdir -p /lib/share && sudo ln -sfn /usr/lib/llvm-22/share/libc++ /lib/share/libc++
+          sudo find /usr/lib/llvm-22 -name "libc++.modules.json" -exec sed -i 's|\.\./\.\./share/libc++/v1|/usr/lib/llvm-22/share/libc++/v1|g' {} +
+
+      - name: Show versions
+        run: |
+          clang --version
+          cmake --version
+
+      - name: Configure
+        run: cmake --preset=${{ matrix.preset.name }}
+        env:
+          CC: clang
+          CXX: clang++
+
+      - name: Build
+        run: cmake --build --preset=${{ matrix.preset.name }}
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-${{ matrix.preset.name }}
+          path: build/${{ matrix.preset.name }}/
+          retention-days: ${{ matrix.preset.retention }}
