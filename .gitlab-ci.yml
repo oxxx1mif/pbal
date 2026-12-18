@@ -15,7 +15,7 @@ before_script:
   - wget -qO - https://apt.kitware.com/keys/kitware-archive-latest.asc | gpg --dearmor -o /usr/share/keyrings/kitware-archive-keyring.gpg
   - echo 'deb [signed-by=/usr/share/keyrings/kitware-archive-keyring.gpg] https://apt.kitware.com/ubuntu/ noble main' > /etc/apt/sources.list.d/kitware.list
   - wget -qO - https://apt.llvm.org/llvm-snapshot.gpg.key | gpg --dearmor -o /usr/share/keyrings/llvm-archive-keyring.gpg
-  - echo 'deb [signed-by=/usr/share/keyrings/llvm-archive-keyring.gpg] https://apt.llvm.org/ noble main' > /etc/apt/sources.list.d/llvm.list
+  - echo 'deb [signed-by=/usr/share/keyrings/llvm-archive-keyring.gpg] https://apt.llvm.org/noble/ noble main' > /etc/apt/sources.list.d/llvm.list
   - apt-get update -qq
   - apt-get install -y -qq cmake clang-22 clang-tools-22 lld-22 libc++-22-dev libc++abi-22-dev > /dev/null
   - update-alternatives --install /usr/bin/clang clang /usr/bin/clang-22 100
