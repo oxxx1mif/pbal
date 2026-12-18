@@ -1,19 +1,12 @@
 cmake_minimum_required(VERSION 3.30)
 
-file(READ "${CMAKE_ROOT}/Help/dev/experimental.rst" _cmake_exp_doc)
-string(REGEX MATCH "CMAKE_EXPERIMENTAL_CXX_IMPORT_STD[^\n]*\n[^\n]*\"([0-9a-f-]+)\"" _match "${_cmake_exp_doc}")
-if(CMAKE_MATCH_1)
-    set(CMAKE_EXPERIMENTAL_CXX_IMPORT_STD "${CMAKE_MATCH_1}")
-else()
-    set(CMAKE_EXPERIMENTAL_CXX_IMPORT_STD "d0edc3af-4c50-42ea-a356-e2862fe7a444")
-endif()
+set(CMAKE_EXPERIMENTAL_CXX_IMPORT_STD "d0edc3af-4c50-42ea-a356-e2862fe7a444")
 
 set(CMAKE_CXX_STANDARD 26)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 project(pbal LANGUAGES CXX VERSION 2026.29.11)
-
 
 set(CMAKE_CXX_SCAN_FOR_MODULES ON)
 set(CMAKE_CXX_MODULE_STD ON)

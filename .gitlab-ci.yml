@@ -31,7 +31,7 @@ cache:
 .build_template: &build_template
   stage: build
   script:
-    - cmake --preset=${PRESET_NAME}
+    - cmake --preset=${PRESET_NAME} -DCMAKE_CXX_COMPILER=/usr/lib/llvm-22/bin/clang++
     - cmake --build --preset=${PRESET_NAME}
   artifacts:
     paths:
