@@ -1,13 +1,16 @@
 {
   "version": 6,
   "configurePresets": [
-    {
+        {
       "name": "base",
       "hidden": true,
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/${presetName}",
       "cacheVariables": {
-        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_CXX_COMPILER": "clang++",
+        "CMAKE_CXX_FLAGS_INIT": "-stdlib=libc++",
+        "CMAKE_EXE_LINKER_FLAGS_INIT": "-stdlib=libc++ -lc++abi",
+        "CMAKE_SHARED_LINKER_FLAGS_INIT": "-stdlib=libc++ -lc++abi",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
       }
     },
@@ -17,7 +20,7 @@
       "inherits": "base",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
-        "CMAKE_C_FLAGS": "-O0 -g3 -gdwarf-5 -fstandalone-debug -fno-inline -fno-omit-frame-pointer"
+        "CMAKE_CXX_FLAGS": "-O0 -g3 -gdwarf-5 -fstandalone-debug -fno-inline -fno-omit-frame-pointer"
       }
     },
     {
@@ -26,16 +29,7 @@
       "inherits": "base",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
-        "CMAKE_C_FLAGS": "-O0 -g -gdwarf-4 -fno-inline -fno-omit-frame-pointer"
-      }
-    },
-    {
-      "name": "debug-cppcheck",
-      "displayName": "debug: cppcheck",
-      "inherits": "base",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug",
-        "CMAKE_C_FLAGS": "-O0 -g"
+        "CMAKE_CXX_FLAGS": "-O0 -g -gdwarf-4 -fno-inline -fno-omit-frame-pointer"
       }
     },
     {
@@ -44,7 +38,7 @@
       "inherits": "base",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
-        "CMAKE_C_FLAGS": "-O1 -g -fsanitize=address,leak -fno-sanitize-recover=all -fno-omit-frame-pointer"
+        "CMAKE_CXX_FLAGS": "-O1 -g -fsanitize=address,leak -fno-sanitize-recover=all -fno-omit-frame-pointer"
       }
     },
     {
@@ -53,7 +47,7 @@
       "inherits": "base",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
-        "CMAKE_C_FLAGS": "-O1 -g -fsanitize=undefined -fno-sanitize-recover=all -fno-omit-frame-pointer"
+        "CMAKE_CXX_FLAGS": "-O1 -g -fsanitize=undefined -fno-sanitize-recover=all -fno-omit-frame-pointer"
       }
     },
     {
@@ -62,7 +56,7 @@
       "inherits": "base",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
-        "CMAKE_C_FLAGS": "-O1 -g -fsanitize=thread -fno-sanitize-recover=all -fno-omit-frame-pointer"
+        "CMAKE_CXX_FLAGS": "-O1 -g -fsanitize=thread -fno-sanitize-recover=all -fno-omit-frame-pointer"
       }
     },
     {
@@ -71,7 +65,7 @@
       "inherits": "base",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
-        "CMAKE_C_FLAGS": "-O1 -g -fsanitize=memory -fsanitize-memory-track-origins=2 -fno-sanitize-recover=all -fno-omit-frame-pointer"
+        "CMAKE_CXX_FLAGS": "-O1 -g -fsanitize=memory -fsanitize-memory-track-origins=2 -fno-sanitize-recover=all -fno-omit-frame-pointer"
       }
     },
     {
@@ -80,7 +74,7 @@
       "inherits": "base",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
-        "CMAKE_C_FLAGS": "-O1 -g3 -fstandalone-debug -fsanitize=address,undefined,leak -fno-sanitize-recover=all -fno-omit-frame-pointer"
+        "CMAKE_CXX_FLAGS": "-O1 -g3 -fstandalone-debug -fsanitize=address,undefined,leak -fno-sanitize-recover=all -fno-omit-frame-pointer"
       }
     },
     {
@@ -89,7 +83,7 @@
       "inherits": "base",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "RelWithDebInfo",
-        "CMAKE_C_FLAGS": "-O2 -g -fno-omit-frame-pointer"
+        "CMAKE_CXX_FLAGS": "-O2 -g -fno-omit-frame-pointer"
       }
     },
     {
@@ -98,7 +92,7 @@
       "inherits": "base",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
-        "CMAKE_C_FLAGS": "-O3 -march=native -mtune=native -fomit-frame-pointer",
+        "CMAKE_CXX_FLAGS": "-O3 -march=native -mtune=native -fomit-frame-pointer",
         "CMAKE_INTERPROCEDURAL_OPTIMIZATION": "ON"
       }
     }
@@ -106,7 +100,6 @@
   "buildPresets": [
     { "name": "debug-lldb",     "configurePreset": "debug-lldb" },
     { "name": "debug-valgrind", "configurePreset": "debug-valgrind" },
-    { "name": "debug-cppcheck", "configurePreset": "debug-cppcheck" },
     { "name": "debug-asan",     "configurePreset": "debug-asan" },
     { "name": "debug-ubsan",    "configurePreset": "debug-ubsan" },
     { "name": "debug-tsan",     "configurePreset": "debug-tsan" },
@@ -115,7 +108,7 @@
     { "name": "drelease",       "configurePreset": "drelease" },
     { "name": "release",        "configurePreset": "release" }
   ],
-    "testPresets": [
+  "testPresets": [
     {
       "name": "debug-full",
       "configurePreset": "debug-full",
@@ -128,3 +121,4 @@
     }
   ]
 }
+

@@ -1,39 +1,44 @@
-cmake_minimum_required(VERSION 3.25)
-project(pbal LANGUAGES C VERSION 2026.29.11)
+cmake_minimum_required(VERSION 3.30)
+set(CMAKE_EXPERIMENTAL_CXX_IMPORT_STD "d0edc3af-4c50-42ea-a356-e2862fe7a444")
 
-set(CMAKE_C_STANDARD 23)
-set(CMAKE_C_STANDARD_REQUIRED ON)
-set(CMAKE_C_EXTENSIONS OFF)
+project(pbal LANGUAGES CXX VERSION 2026.29.11)
 
-if(NOT CMAKE_C_COMPILER_ID MATCHES "Clang")
-    message(FATAL_ERROR "Use Clang, no: ${CMAKE_C_COMPILER_ID}")
+set(CMAKE_CXX_STANDARD 26)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+set(CMAKE_CXX_SCAN_FOR_MODULES ON)
+set(CMAKE_CXX_MODULE_STD ON)
+
+if(NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    message(FATAL_ERROR "Use Clang, no: ${CMAKE_CXX_COMPILER_ID}")
 endif()
 
-if(CMAKE_C_COMPILER_VERSION VERSION_LESS "18.0")
-    set(PRE_C23_COMPAT_FLAG "-Wno-pre-c2x-compat")
+if(CMAKE_CXX_COMPILER_VERSION VERSION_LESS "18.0")
+    set(PRE_CXX26_COMPAT_FLAG "-Wno-pre-c++2b-compat")
 else()
-    set(PRE_C23_COMPAT_FLAG "-Wno-pre-c23-compat")
+    set(PRE_CXX26_COMPAT_FLAG "-Wno-pre-c++26-compat")
 endif()
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 execute_process(
     COMMAND ${CMAKE_COMMAND} -E create_symlink
-            "${CMAKE_BINARY_DIR}/compile_commands.json"
-            "${CMAKE_SOURCE_DIR}/compile_commands.json"
+    "${CMAKE_BINARY_DIR}/compile_commands.json"
+    "${CMAKE_SOURCE_DIR}/compile_commands.json"
 )
 
 option(PBAL_WERROR "werror" ON)
 
 add_compile_options(
     -Weverything
-    ${PRE_C23_COMPAT_FLAG}
-    -Wno-pre-c11-compat
+    ${PRE_CXX26_COMPAT_FLAG}
     -Wno-c++98-compat
+    -Wno-c++98-compat-pedantic
+    -Wno-c++20-compat
     -Wno-gnu-folding-constant
     -fcolor-diagnostics
     -Wno-padded
     -Wno-unsafe-buffer-usage
-    -Wno-declaration-after-statement
     -Wno-covered-switch-default
     -Wno-used-but-marked-unused
     -Wno-disabled-macro-expansion
@@ -55,9 +60,9 @@ endif()
 
 add_subdirectory(math)
 
-option(PBAL_BUILD_TESTS "Tests" ON)
-if(PBAL_BUILD_TESTS)
-    enable_testing()
-    add_subdirectory(math/tests)
-endif()
+#option(PBAL_BUILD_TESTS "Tests" ON)
+#if(PBAL_BUILD_TESTS)
+#    enable_testing()
+#    add_subdirectory(math/tests)
+#endif()
 

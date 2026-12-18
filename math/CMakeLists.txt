@@ -1,6 +1,8 @@
-add_library(pbal_math STATIC
-    math/ntt_transform.c
-)
+add_library(pbal_math STATIC)
 
-target_include_directories(pbal_math PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/math)
+target_sources(pbal_math
+    PUBLIC
+        FILE_SET CXX_MODULES FILES
+            math/ntt_transform.cppm
+)
 
