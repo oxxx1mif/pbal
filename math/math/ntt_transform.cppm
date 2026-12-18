@@ -14,6 +14,6 @@
   limitations under the License.
  */
 
-// math/math/mod_arith.cppm
+// math/math/ntt_transform.cppm
 
-export module pbal.math.mod_arith;
+export module pbal.math.ntt_transform;
