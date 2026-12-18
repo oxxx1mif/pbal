@@ -2,13 +2,15 @@ image: ubuntu:24.04
 
 variables:
   DEBIAN_FRONTEND: noninteractive
+  CC: clang
+  CXX: clang++
 
 default:
   before_script:
     - apt-get update -qq
-    - apt-get install -y -qq wget gnupg ca-certificates ninja-build software-properties-common > /dev/null
-    - wget -qO- https://llvm.org | gpg --dearmor -o /usr/share/keyrings/llvm-archive-keyring.gpg
-    - echo 'deb [signed-by=/usr/share/keyrings/llvm-archive-keyring.gpg] https://llvm.org llvm-toolchain-noble-22 main' > /etc/apt/sources.list.d/llvm.list
+    - apt-get install -y -qq wget gnupg ca-certificates ninja-build > /dev/null
+    - wget -qO - https://apt.llvm.org/llvm-snapshot.gpg.key | gpg --dearmor -o /usr/share/keyrings/llvm-archive-keyring.gpg
+    - echo 'deb [signed-by=/usr/share/keyrings/llvm-archive-keyring.gpg] https://apt.llvm.org/noble/ llvm-toolchain-noble-22 main' > /etc/apt/sources.list.d/llvm.list
     - apt-get update -qq
     - apt-get install -y -qq cmake clang-22 clang-tools-22 lld-22 libc++-22-dev libc++abi-22-dev > /dev/null
     - update-alternatives --install /usr/bin/clang clang /usr/bin/clang-22 100
@@ -17,6 +19,11 @@ default:
     - update-alternatives --install /usr/bin/clang-scan-deps clang-scan-deps /usr/bin/clang-scan-deps-22 100
     - mkdir -p /lib/share && ln -sfn /usr/lib/llvm-22/share/libc++ /lib/share/libc++
     - find /usr/lib/llvm-22 -name "libc++.modules.json" -exec sed -i 's|\.\./\.\./share/libc++/v1|/usr/lib/llvm-22/share/libc++/v1|g' {} +
+    - clang --version
+    - cmake --version
+
+cache:
+  paths: []
 
 stages:
   - build
@@ -24,46 +31,80 @@ stages:
 .build_template:
   stage: build
   script:
-    - cmake --preset=${PRESET_NAME} -DCMAKE_CXX_COMPILER=/usr/lib/llvm-22/bin/clang++
+    - cmake --preset=${PRESET_NAME}
     - cmake --build --preset=${PRESET_NAME}
+  artifacts:
+    paths:
+      - build/${PRESET_NAME}/
 
 build:debug-lldb:
   extends: .build_template
   variables:
     PRESET_NAME: debug-lldb
+  artifacts:
+    expire_in: 1 hour
+    paths:
+      - build/debug-lldb/
 
 build:debug-asan:
   extends: .build_template
   variables:
     PRESET_NAME: debug-asan
+  artifacts:
+    expire_in: 1 hour
+    paths:
+      - build/debug-asan/
 
 build:debug-ubsan:
   extends: .build_template
   variables:
     PRESET_NAME: debug-ubsan
+  artifacts:
+    expire_in: 1 hour
+    paths:
+      - build/debug-ubsan/
 
 build:debug-tsan:
   extends: .build_template
   variables:
     PRESET_NAME: debug-tsan
+  artifacts:
+    expire_in: 1 hour
+    paths:
+      - build/debug-tsan/
 
 build:debug-msan:
   extends: .build_template
   variables:
     PRESET_NAME: debug-msan
+  artifacts:
+    expire_in: 1 hour
+    paths:
+      - build/debug-msan/
 
 build:debug-full:
   extends: .build_template
   variables:
     PRESET_NAME: debug-full
+  artifacts:
+    expire_in: 1 hour
+    paths:
+      - build/debug-full/
 
 build:drelease:
   extends: .build_template
   variables:
     PRESET_NAME: drelease
+  artifacts:
+    expire_in: 1 week
+    paths:
+      - build/drelease/
 
 build:release:
   extends: .build_template
   variables:
     PRESET_NAME: release
-
+  artifacts:
+    expire_in: 1 month
+    paths:
+      - build/release/
