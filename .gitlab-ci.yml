@@ -104,6 +104,10 @@ release:
   stage: test
   before_script:
     - apt-get update -qq
+    - apt-get install -y -qq wget gnupg ca-certificates > /dev/null
+    - wget -qO - https://apt.llvm.org/llvm-snapshot.gpg.key | gpg --dearmor -o /usr/share/keyrings/llvm-archive-keyring.gpg
+    - echo 'deb [signed-by=/usr/share/keyrings/llvm-archive-keyring.gpg] https://apt.llvm.org/noble/ llvm-toolchain-noble-22 main' > /etc/apt/sources.list.d/llvm.list
+    - apt-get update -qq
     - apt-get install -y -qq cmake libc++1-22 libc++abi1-22 > /dev/null
   script:
     - ctest --test-dir build/${BUILD_PRESET} --output-on-failure
