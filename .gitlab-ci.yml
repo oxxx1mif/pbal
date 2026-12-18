@@ -36,49 +36,69 @@ cache:
   artifacts:
     paths:
       - build/${PRESET_NAME}/
-    expire_in: ${ARTIFACT_EXPIRE}
 
 debug-asan:
   <<: *build_template
   variables:
     PRESET_NAME: debug-asan
-    ARTIFACT_EXPIRE: 1 hour
+  artifacts:
+    expire_in: 1 hour
+    paths:
+      - build/debug-asan/
 
 debug-ubsan:
   <<: *build_template
   variables:
     PRESET_NAME: debug-ubsan
-    ARTIFACT_EXPIRE: 1 hour
+  artifacts:
+    expire_in: 1 hour
+    paths:
+      - build/debug-ubsan/
 
 debug-tsan:
   <<: *build_template
   variables:
     PRESET_NAME: debug-tsan
-    ARTIFACT_EXPIRE: 1 hour
+  artifacts:
+    expire_in: 1 hour
+    paths:
+      - build/debug-tsan/
 
 debug-msan:
   <<: *build_template
   variables:
     PRESET_NAME: debug-msan
-    ARTIFACT_EXPIRE: 1 hour
+  artifacts:
+    expire_in: 1 hour
+    paths:
+      - build/debug-msan/
 
 debug-full:
   <<: *build_template
   variables:
     PRESET_NAME: debug-full
-    ARTIFACT_EXPIRE: 1 hour
+  artifacts:
+    expire_in: 1 hour
+    paths:
+      - build/debug-full/
 
 drelease:
   <<: *build_template
   variables:
     PRESET_NAME: drelease
-    ARTIFACT_EXPIRE: 1 week
+  artifacts:
+    expire_in: 1 week
+    paths:
+      - build/drelease/
 
 release:
   <<: *build_template
   variables:
     PRESET_NAME: release
-    ARTIFACT_EXPIRE: 1 month
+  artifacts:
+    expire_in: 1 month
+    paths:
+      - build/release/
 
 .test_template: &test_template
   stage: test
