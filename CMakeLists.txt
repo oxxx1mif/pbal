@@ -45,6 +45,7 @@ add_compile_options(
     -Wno-disabled-macro-expansion
     -Wno-documentation-unknown-command
     -Wno-poison-system-directories
+    -Wno-reserved-identifier
 )
 
 if(PBAL_WERROR)
