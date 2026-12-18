@@ -1,9 +1,9 @@
 cmake_minimum_required(VERSION 3.30)
 
-if(CMAKE_VERSION VERSION_LESS "4.0")
-    set(CMAKE_EXPERIMENTAL_CXX_IMPORT_STD "0e5b6991-d74f-4b3d-a41c-cf096e0b2508")
-elseif(CMAKE_VERSION VERSION_LESS "4.2")
-    set(CMAKE_EXPERIMENTAL_CXX_IMPORT_STD "a9e1cf81-9932-4810-974b-6eccaf14e457")
+file(READ "${CMAKE_ROOT}/Help/dev/experimental.rst" _cmake_exp_doc)
+string(REGEX MATCH "CMAKE_EXPERIMENTAL_CXX_IMPORT_STD[^\n]*\n[^\n]*\"([0-9a-f-]+)\"" _match "${_cmake_exp_doc}")
+if(CMAKE_MATCH_1)
+    set(CMAKE_EXPERIMENTAL_CXX_IMPORT_STD "${CMAKE_MATCH_1}")
 else()
     set(CMAKE_EXPERIMENTAL_CXX_IMPORT_STD "d0edc3af-4c50-42ea-a356-e2862fe7a444")
 endif()
