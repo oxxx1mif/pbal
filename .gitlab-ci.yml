@@ -102,9 +102,6 @@ release:
 
 .test_template: &test_template
   stage: test
-  needs:
-    - job: ${BUILD_JOB}
-      artifacts: true
   before_script:
     - apt-get update -qq
     - apt-get install -y -qq cmake libc++1-22 libc++abi1-22 > /dev/null
@@ -113,36 +110,36 @@ release:
 
 test:debug-asan:
   <<: *test_template
+  needs: [debug-asan]
   variables:
-    BUILD_JOB: debug-asan
     BUILD_PRESET: debug-asan
 
 test:debug-ubsan:
   <<: *test_template
+  needs: [debug-ubsan]
   variables:
-    BUILD_JOB: debug-ubsan
     BUILD_PRESET: debug-ubsan
 
 test:debug-full:
   <<: *test_template
+  needs: [debug-full]
   variables:
-    BUILD_JOB: debug-full
     BUILD_PRESET: debug-full
 
 test:debug-tsan:
   <<: *test_template
+  needs: [debug-tsan]
   variables:
-    BUILD_JOB: debug-tsan
     BUILD_PRESET: debug-tsan
 
 test:debug-msan:
   <<: *test_template
+  needs: [debug-msan]
   variables:
-    BUILD_JOB: debug-msan
     BUILD_PRESET: debug-msan
 
 test:release:
   <<: *test_template
+  needs: [release]
   variables:
-    BUILD_JOB: release
     BUILD_PRESET: release
