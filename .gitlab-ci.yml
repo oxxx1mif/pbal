@@ -26,113 +26,103 @@ before_script:
   - cmake --version
 
 cache:
-  paths:
-    - build/
+  paths: []
+
+.build_template: &build_template
+  stage: build
+  script:
+    - cmake --preset=${PRESET_NAME}
+    - cmake --build --preset=${PRESET_NAME}
+  artifacts:
+    paths:
+      - build/${PRESET_NAME}/
+    expire_in: ${ARTIFACT_EXPIRE}
 
 debug-asan:
-  stage: build
-  script:
-    - cmake --preset=debug-asan
-    - cmake --build --preset=debug-asan
-  artifacts:
-    paths:
-      - build/debug-asan/
-    expire_in: 1 hour
+  <<: *build_template
+  variables:
+    PRESET_NAME: debug-asan
+    ARTIFACT_EXPIRE: 1 hour
 
 debug-ubsan:
-  stage: build
-  script:
-    - cmake --preset=debug-ubsan
-    - cmake --build --preset=debug-ubsan
-  artifacts:
-    paths:
-      - build/debug-ubsan/
-    expire_in: 1 hour
+  <<: *build_template
+  variables:
+    PRESET_NAME: debug-ubsan
+    ARTIFACT_EXPIRE: 1 hour
 
 debug-tsan:
-  stage: build
-  script:
-    - cmake --preset=debug-tsan
-    - cmake --build --preset=debug-tsan
-  artifacts:
-    paths:
-      - build/debug-tsan/
-    expire_in: 1 hour
+  <<: *build_template
+  variables:
+    PRESET_NAME: debug-tsan
+    ARTIFACT_EXPIRE: 1 hour
 
 debug-msan:
-  stage: build
-  script:
-    - cmake --preset=debug-msan
-    - cmake --build --preset=debug-msan
-  artifacts:
-    paths:
-      - build/debug-msan/
-    expire_in: 1 hour
+  <<: *build_template
+  variables:
+    PRESET_NAME: debug-msan
+    ARTIFACT_EXPIRE: 1 hour
 
 debug-full:
-  stage: build
-  script:
-    - cmake --preset=debug-full
-    - cmake --build --preset=debug-full
-  artifacts:
-    paths:
-      - build/debug-full/
-    expire_in: 1 hour
+  <<: *build_template
+  variables:
+    PRESET_NAME: debug-full
+    ARTIFACT_EXPIRE: 1 hour
 
 drelease:
-  stage: build
-  script:
-    - cmake --preset=drelease
-    - cmake --build --preset=drelease
-  artifacts:
-    paths:
-      - build/drelease/
-    expire_in: 1 week
+  <<: *build_template
+  variables:
+    PRESET_NAME: drelease
+    ARTIFACT_EXPIRE: 1 week
 
 release:
-  stage: build
-  script:
-    - cmake --preset=release
-    - cmake --build --preset=release
-  artifacts:
-    paths:
-      - build/release/
-    expire_in: 1 month
+  <<: *build_template
+  variables:
+    PRESET_NAME: release
+    ARTIFACT_EXPIRE: 1 month
 
 .test_template: &test_template
   stage: test
+  needs:
+    - job: ${BUILD_JOB}
+      artifacts: true
   before_script:
     - apt-get update -qq
-    - apt-get install -y -qq wget gnupg ca-certificates > /dev/null
-    - wget -qO - https://apt.kitware.com/keys/kitware-archive-latest.asc | gpg --dearmor -o /usr/share/keyrings/kitware-archive-keyring.gpg
-    - echo 'deb [signed-by=/usr/share/keyrings/kitware-archive-keyring.gpg] https://apt.kitware.com/ubuntu/ noble main' > /etc/apt/sources.list.d/kitware.list
-    - wget -qO - https://apt.llvm.org/llvm-snapshot.gpg.key | gpg --dearmor -o /usr/share/keyrings/llvm-archive-keyring.gpg
-    - echo 'deb [signed-by=/usr/share/keyrings/llvm-archive-keyring.gpg] http://llvm.org llvm-toolchain-noble-22 main' > /etc/apt/sources.list.d/llvm.list
-    - apt-get update -qq
-    - apt-get install -y -qq cmake libc++1-22 libc++abi1-22 llvm-22 > /dev/null
-  cache: []
+    - apt-get install -y -qq cmake libc++1-22 libc++abi1-22 > /dev/null
+  script:
+    - ctest --test-dir build/${BUILD_PRESET} --output-on-failure
+
+test:debug-asan:
+  <<: *test_template
+  variables:
+    BUILD_JOB: debug-asan
+    BUILD_PRESET: debug-asan
+
+test:debug-ubsan:
+  <<: *test_template
+  variables:
+    BUILD_JOB: debug-ubsan
+    BUILD_PRESET: debug-ubsan
 
 test:debug-full:
   <<: *test_template
-  needs: [debug-full]
-  script:
-    - ctest --test-dir build/debug-full --output-on-failure
+  variables:
+    BUILD_JOB: debug-full
+    BUILD_PRESET: debug-full
 
 test:debug-tsan:
   <<: *test_template
-  needs: [debug-tsan]
-  script:
-    - ctest --test-dir build/debug-tsan --output-on-failure
+  variables:
+    BUILD_JOB: debug-tsan
+    BUILD_PRESET: debug-tsan
 
 test:debug-msan:
   <<: *test_template
-  needs: [debug-msan]
-  script:
-    - ctest --test-dir build/debug-msan --output-on-failure
+  variables:
+    BUILD_JOB: debug-msan
+    BUILD_PRESET: debug-msan
 
 test:release:
   <<: *test_template
-  needs: [release]
-  script:
-    - ctest --test-dir build/release --output-on-failure
-
+  variables:
+    BUILD_JOB: release
+    BUILD_PRESET: release
