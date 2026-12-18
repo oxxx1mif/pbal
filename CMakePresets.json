@@ -1,7 +1,7 @@
 {
   "version": 6,
   "configurePresets": [
-       {
+    {
       "name": "base",
       "hidden": true,
       "generator": "Ninja",
@@ -10,7 +10,6 @@
         "CMAKE_CXX_COMPILER": "clang++",
         "CMAKE_CXX_STANDARD": "26",
         "CMAKE_CXX_EXTENSIONS": "OFF",
-        "CMAKE_CXX_FLAGS_INIT": "-stdlib=libc++",
         "CMAKE_EXE_LINKER_FLAGS_INIT": "-stdlib=libc++ -lc++abi",
         "CMAKE_SHARED_LINKER_FLAGS_INIT": "-stdlib=libc++ -lc++abi",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
@@ -22,7 +21,7 @@
       "inherits": "base",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
-        "CMAKE_CXX_FLAGS": "-O0 -g3 -gdwarf-5 -fstandalone-debug -fno-inline -fno-omit-frame-pointer"
+        "CMAKE_CXX_FLAGS": "-stdlib=libc++ -O0 -g3 -gdwarf-5 -fstandalone-debug -fno-inline -fno-omit-frame-pointer"
       }
     },
     {
@@ -31,7 +30,7 @@
       "inherits": "base",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
-        "CMAKE_CXX_FLAGS": "-O0 -g -gdwarf-4 -fno-inline -fno-omit-frame-pointer"
+        "CMAKE_CXX_FLAGS": "-stdlib=libc++ -O0 -g -gdwarf-4 -fno-inline -fno-omit-frame-pointer"
       }
     },
     {
@@ -40,7 +39,7 @@
       "inherits": "base",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
-        "CMAKE_CXX_FLAGS": "-O1 -g -fsanitize=address,leak -fno-sanitize-recover=all -fno-omit-frame-pointer"
+        "CMAKE_CXX_FLAGS": "-stdlib=libc++ -O1 -g -fsanitize=address,leak -fno-sanitize-recover=all -fno-omit-frame-pointer"
       }
     },
     {
@@ -49,7 +48,7 @@
       "inherits": "base",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
-        "CMAKE_CXX_FLAGS": "-O1 -g -fsanitize=undefined -fno-sanitize-recover=all -fno-omit-frame-pointer"
+        "CMAKE_CXX_FLAGS": "-stdlib=libc++ -O1 -g -fsanitize=undefined -fno-sanitize-recover=all -fno-omit-frame-pointer"
       }
     },
     {
@@ -58,7 +57,7 @@
       "inherits": "base",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
-        "CMAKE_CXX_FLAGS": "-O1 -g -fsanitize=thread -fno-sanitize-recover=all -fno-omit-frame-pointer"
+        "CMAKE_CXX_FLAGS": "-stdlib=libc++ -O1 -g -fsanitize=thread -fno-sanitize-recover=all -fno-omit-frame-pointer"
       }
     },
     {
@@ -67,7 +66,7 @@
       "inherits": "base",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
-        "CMAKE_CXX_FLAGS": "-O1 -g -fsanitize=memory -fsanitize-memory-track-origins=2 -fno-sanitize-recover=all -fno-omit-frame-pointer"
+        "CMAKE_CXX_FLAGS": "-stdlib=libc++ -O1 -g -fsanitize=memory -fsanitize-memory-track-origins=2 -fno-sanitize-recover=all -fno-omit-frame-pointer"
       }
     },
     {
@@ -76,7 +75,7 @@
       "inherits": "base",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
-        "CMAKE_CXX_FLAGS": "-O1 -g3 -fstandalone-debug -fsanitize=address,undefined,leak -fno-sanitize-recover=all -fno-omit-frame-pointer"
+        "CMAKE_CXX_FLAGS": "-stdlib=libc++ -O1 -g3 -fstandalone-debug -fsanitize=address,undefined,leak -fno-sanitize-recover=all -fno-omit-frame-pointer"
       }
     },
     {
@@ -85,7 +84,7 @@
       "inherits": "base",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "RelWithDebInfo",
-        "CMAKE_CXX_FLAGS": "-O2 -g -fno-omit-frame-pointer"
+        "CMAKE_CXX_FLAGS": "-stdlib=libc++ -O2 -g -fno-omit-frame-pointer"
       }
     },
     {
@@ -94,7 +93,7 @@
       "inherits": "base",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
-        "CMAKE_CXX_FLAGS": "-O3 -march=native -mtune=native -fomit-frame-pointer",
+        "CMAKE_CXX_FLAGS": "-stdlib=libc++ -O3 -march=native -mtune=native -fomit-frame-pointer",
         "CMAKE_INTERPROCEDURAL_OPTIMIZATION": "ON"
       }
     }
