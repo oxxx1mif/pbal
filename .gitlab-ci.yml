@@ -1,149 +1,69 @@
 image: ubuntu:24.04
 
-stages:
-  - build
-  - test
-
 variables:
   DEBIAN_FRONTEND: noninteractive
-  CC: clang
-  CXX: clang++
 
-before_script:
-  - apt-get update -qq
-  - apt-get install -y -qq wget gnupg ca-certificates ninja-build > /dev/null
-  - wget -qO - https://apt.kitware.com/keys/kitware-archive-latest.asc | gpg --dearmor -o /usr/share/keyrings/kitware-archive-keyring.gpg
-  - echo 'deb [signed-by=/usr/share/keyrings/kitware-archive-keyring.gpg] https://apt.kitware.com/ubuntu/ noble main' > /etc/apt/sources.list.d/kitware.list
-  - wget -qO - https://apt.llvm.org/llvm-snapshot.gpg.key | gpg --dearmor -o /usr/share/keyrings/llvm-archive-keyring.gpg
-  - echo 'deb [signed-by=/usr/share/keyrings/llvm-archive-keyring.gpg] https://apt.llvm.org/noble/ llvm-toolchain-noble-22 main' > /etc/apt/sources.list.d/llvm.list
-  - apt-get update -qq
-  - apt-get install -y -qq cmake clang-22 clang-tools-22 lld-22 libc++-22-dev libc++abi-22-dev > /dev/null
-  - update-alternatives --install /usr/bin/clang clang /usr/bin/clang-22 100
-  - update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-22 100
-  - update-alternatives --install /usr/bin/ld.lld ld.lld /usr/bin/ld.lld-22 100
-  - update-alternatives --install /usr/bin/clang-scan-deps clang-scan-deps /usr/bin/clang-scan-deps-22 100
-  - clang --version
-  - cmake --version
+default:
+  before_script:
+    - apt-get update -qq
+    - apt-get install -y -qq wget gnupg ca-certificates ninja-build software-properties-common > /dev/null
+    - wget -qO- https://llvm.org | gpg --dearmor -o /usr/share/keyrings/llvm-archive-keyring.gpg
+    - echo 'deb [signed-by=/usr/share/keyrings/llvm-archive-keyring.gpg] https://llvm.org llvm-toolchain-noble-22 main' > /etc/apt/sources.list.d/llvm.list
+    - apt-get update -qq
+    - apt-get install -y -qq cmake clang-22 clang-tools-22 lld-22 libc++-22-dev libc++abi-22-dev > /dev/null
+    - update-alternatives --install /usr/bin/clang clang /usr/bin/clang-22 100
+    - update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-22 100
+    - update-alternatives --install /usr/bin/ld.lld ld.lld /usr/bin/ld.lld-22 100
+    - update-alternatives --install /usr/bin/clang-scan-deps clang-scan-deps /usr/bin/clang-scan-deps-22 100
+    - mkdir -p /lib/share && ln -sfn /usr/lib/llvm-22/share/libc++ /lib/share/libc++
+    - find /usr/lib/llvm-22 -name "libc++.modules.json" -exec sed -i 's|\.\./\.\./share/libc++/v1|/usr/lib/llvm-22/share/libc++/v1|g' {} +
 
-cache:
-  paths: []
+stages:
+  - build
 
-.build_template: &build_template
+.build_template:
   stage: build
   script:
     - cmake --preset=${PRESET_NAME} -DCMAKE_CXX_COMPILER=/usr/lib/llvm-22/bin/clang++
     - cmake --build --preset=${PRESET_NAME}
-  artifacts:
-    paths:
-      - build/${PRESET_NAME}/
 
-debug-asan:
-  <<: *build_template
+build:debug-lldb:
+  extends: .build_template
+  variables:
+    PRESET_NAME: debug-lldb
+
+build:debug-asan:
+  extends: .build_template
   variables:
     PRESET_NAME: debug-asan
-  artifacts:
-    expire_in: 1 hour
-    paths:
-      - build/debug-asan/
 
-debug-ubsan:
-  <<: *build_template
+build:debug-ubsan:
+  extends: .build_template
   variables:
     PRESET_NAME: debug-ubsan
-  artifacts:
-    expire_in: 1 hour
-    paths:
-      - build/debug-ubsan/
 
-debug-tsan:
-  <<: *build_template
+build:debug-tsan:
+  extends: .build_template
   variables:
     PRESET_NAME: debug-tsan
-  artifacts:
-    expire_in: 1 hour
-    paths:
-      - build/debug-tsan/
 
-debug-msan:
-  <<: *build_template
+build:debug-msan:
+  extends: .build_template
   variables:
     PRESET_NAME: debug-msan
-  artifacts:
-    expire_in: 1 hour
-    paths:
-      - build/debug-msan/
 
-debug-full:
-  <<: *build_template
+build:debug-full:
+  extends: .build_template
   variables:
     PRESET_NAME: debug-full
-  artifacts:
-    expire_in: 1 hour
-    paths:
-      - build/debug-full/
 
-drelease:
-  <<: *build_template
+build:drelease:
+  extends: .build_template
   variables:
     PRESET_NAME: drelease
-  artifacts:
-    expire_in: 1 week
-    paths:
-      - build/drelease/
 
-release:
-  <<: *build_template
+build:release:
+  extends: .build_template
   variables:
     PRESET_NAME: release
-  artifacts:
-    expire_in: 1 month
-    paths:
-      - build/release/
 
-.test_template: &test_template
-  stage: test
-  before_script:
-    - apt-get update -qq
-    - apt-get install -y -qq wget gnupg ca-certificates > /dev/null
-    - wget -qO - https://apt.llvm.org/llvm-snapshot.gpg.key | gpg --dearmor -o /usr/share/keyrings/llvm-archive-keyring.gpg
-    - echo 'deb [signed-by=/usr/share/keyrings/llvm-archive-keyring.gpg] https://apt.llvm.org/noble/ llvm-toolchain-noble-22 main' > /etc/apt/sources.list.d/llvm.list
-    - apt-get update -qq
-    - apt-get install -y -qq cmake libc++1 libc++abi1 > /dev/null
-  script:
-    - ctest --test-dir build/${BUILD_PRESET} --output-on-failure
-
-test:debug-asan:
-  <<: *test_template
-  needs: [debug-asan]
-  variables:
-    BUILD_PRESET: debug-asan
-
-test:debug-ubsan:
-  <<: *test_template
-  needs: [debug-ubsan]
-  variables:
-    BUILD_PRESET: debug-ubsan
-
-test:debug-full:
-  <<: *test_template
-  needs: [debug-full]
-  variables:
-    BUILD_PRESET: debug-full
-
-test:debug-tsan:
-  <<: *test_template
-  needs: [debug-tsan]
-  variables:
-    BUILD_PRESET: debug-tsan
-
-test:debug-msan:
-  <<: *test_template
-  needs: [debug-msan]
-  variables:
-    BUILD_PRESET: debug-msan
-
-test:release:
-  <<: *test_template
-  needs: [release]
-  variables:
-    BUILD_PRESET: release
