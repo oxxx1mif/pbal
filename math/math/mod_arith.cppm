@@ -105,6 +105,31 @@ struct PrimeSpec {
         .max_log2_n = max_log2_n_val,
     };
   }
+
+  [[nodiscard]] constexpr bool mod_is_valid() const noexcept {
+    if (mod.p < MOD_MIN_VAL || mod.p >= MOD_MAX_VAL) {
+      return false;
+    }
+    if ((mod.p & 1U) == 0U) {
+      return false;
+    }
+    if (mod.two_p != mod.p * 2U) {
+      return false;
+    }
+    if (((mod.p - 1U) % (1U << (max_log2_n + 1U))) != 0U) {
+      return false;
+    }
+    if (g < 2U || g >= mod.p) {
+      return false;
+    }
+
+    constexpr __uint128_t TWO_POW_64 = __uint128_t{1} << 64U;
+    const auto p_wide = static_cast<__uint128_t>(mod.p);
+    const auto mu_wide = static_cast<__uint128_t>(mod.mu);
+
+    return (mu_wide * p_wide <= TWO_POW_64) &&
+           ((mu_wide + 1U) * p_wide > TWO_POW_64);
+  }
 };
 
 static_assert(sizeof(PrimeSpec) == 32);
@@ -112,4 +137,36 @@ static_assert(alignof(PrimeSpec) == 16);
 static_assert(offsetof(PrimeSpec, g) == 16);
 static_assert(offsetof(PrimeSpec, max_log2_n) == 20);
 
+inline constexpr PrimeSpec PRIME_998244353 =
+    PrimeSpec::make(998244353U, 3U, 22U);
+inline constexpr PrimeSpec PRIME_1004535809 =
+    PrimeSpec::make(1004535809U, 3U, 20U);
+inline constexpr PrimeSpec PRIME_469762049 =
+    PrimeSpec::make(469762049U, 3U, 25U);
+
+static_assert(PRIME_998244353.mod_is_valid());
+static_assert(PRIME_469762049.mod_is_valid());
+static_assert(PRIME_1004535809.mod_is_valid());
+
+inline constexpr std::size_t RNS_NUM_MODULI = 3U;
+inline constexpr std::uint32_t RNS_MAX_LOG2_N = 20U;
+
+inline constexpr std::array<PrimeSpec, RNS_NUM_MODULI> RNS_PRIMES = {
+    PRIME_998244353,
+    PRIME_1004535809,
+    PRIME_469762049,
+};
+
+inline constexpr __uint128_t RNS_MODULI_PRODUCT =
+    static_cast<__uint128_t>(PRIME_998244353.mod.p) *
+    static_cast<__uint128_t>(PRIME_1004535809.mod.p) *
+    static_cast<__uint128_t>(PRIME_469762049.mod.p);
+
+static_assert(PRIME_998244353.mod.p != PRIME_1004535809.mod.p &&
+              PRIME_1004535809.mod.p != PRIME_469762049.mod.p &&
+              PRIME_998244353.mod.p != PRIME_469762049.mod.p);
+static_assert(RNS_MAX_LOG2_N <= PRIME_998244353.max_log2_n &&
+              RNS_MAX_LOG2_N <= PRIME_1004535809.max_log2_n &&
+              RNS_MAX_LOG2_N <= PRIME_469762049.max_log2_n);
+static_assert(RNS_MODULI_PRODUCT > (__uint128_t{1} << 88U));
 }  // namespace pbal::math
