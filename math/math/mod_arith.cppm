@@ -83,4 +83,33 @@ static_assert(sizeof(NttRoot) == 8);
 static_assert(alignof(NttRoot) == 8);
 static_assert(offsetof(NttRoot, zeta) == 0);
 static_assert(offsetof(NttRoot, zeta_prime) == 4);
+
+struct PrimeSpec {
+  Modulus mod;               ///< modulus data
+  std::uint32_t g;           ///< primitive root modulo p
+  std::uint32_t max_log2_n;  ///< 2^(max_log2_n + 1) | (p - 1)
+
+  /**
+   * @brief PrimeSpec constructor
+   * @param prime_val Proth prime p = c * 2^n + 1 (3 <= prime_val < MOD_MAX_VAL)
+   * @param g_val primitive root modulo p (2 <= g_val < prime_val)
+   * @param max_log2_n_val max log2(N) such that 2^(max_log2_n_val + 1) | (p -
+   * 1)
+   */
+  [[nodiscard]] static consteval PrimeSpec make(
+      std::uint32_t prime_val, std::uint32_t g_val,
+      std::uint32_t max_log2_n_val) noexcept {
+    return PrimeSpec{
+        .mod = Modulus::make(prime_val),
+        .g = g_val,
+        .max_log2_n = max_log2_n_val,
+    };
+  }
+};
+
+static_assert(sizeof(PrimeSpec) == 32);
+static_assert(alignof(PrimeSpec) == 16);
+static_assert(offsetof(PrimeSpec, g) == 16);
+static_assert(offsetof(PrimeSpec, max_log2_n) == 20);
+
 }  // namespace pbal::math

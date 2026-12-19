@@ -53,7 +53,7 @@ jobs:
           cmake --version
 
       - name: Configure
-        run: cmake --preset=${{ matrix.preset.name }} -DCMAKE_CXX_COMPILER=/usr/bin/clang++-22 -DCMAKE_C_COMPILER=/usr/bin/clang-22
+        run: cmake --preset=${{ matrix.preset.name }} -DCMAKE_CXX_COMPILER=/usr/bin/clang++-22 -DCMAKE_C_COMPILER=/usr/bin/clang-22 -DCMAKE_EXPERIMENTAL_CXX_MODULE_CMAKE_API=aa1f7df0f8886f036a0a44994f6e65d6
 
       - name: Build
         run: cmake --build --preset=${{ matrix.preset.name }}
