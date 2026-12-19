@@ -57,7 +57,8 @@ jobs:
           cat > toolchain.cmake << 'EOF'
           set(CMAKE_CXX_COMPILER /usr/bin/clang++-22)
           set(CMAKE_C_COMPILER /usr/bin/clang-22)
-          set(CMAKE_EXPERIMENTAL_CXX_MODULE_CMAKE_API aa1f7df0f8886f036a0a44994f6e65d6)
+          set(CMAKE_EXPERIMENTAL_CXX_MODULE_CMAKE_API "aa1f7df0f8886f036a0a44994f6e65d6")
+          set(CMAKE_EXPERIMENTAL_CXX_IMPORT_STD "d0edc3af-4c50-42ea-a356-e2862fe7a444")
           EOF
 
       - name: Configure
