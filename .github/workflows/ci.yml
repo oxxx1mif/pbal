@@ -54,11 +54,15 @@ jobs:
 
       - name: Create toolchain file
         run: |
-          cat > toolchain.cmake << 'EOF'
-          set(CMAKE_CXX_COMPILER /usr/bin/clang++-22)
-          set(CMAKE_C_COMPILER /usr/bin/clang-22)
-          set(CMAKE_EXPERIMENTAL_CXX_MODULE_CMAKE_API "aa1f7df0f8886f036a0a44994f6e65d6")
-          set(CMAKE_EXPERIMENTAL_CXX_IMPORT_STD "d0edc3af-4c50-42ea-a356-e2862fe7a444")
+          CMAKE_ROOT=$(cmake --system-information | grep 'CMAKE_ROOT' | awk -F'"' '{print $2}')
+          IMPORT_STD_UUID=$(grep -A 5 'CMAKE_EXPERIMENTAL_CXX_IMPORT_STD' "$CMAKE_ROOT/Help/dev/experimental.rst" | grep -oE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' | head -n 1)
+          echo "Detected UUID: $IMPORT_STD_UUID"
+
+          cat > toolchain.cmake << EOF
+          set(CMAKE_CXX_COMPILER "/usr/bin/clang++-22" CACHE FILEPATH "" FORCE)
+          set(CMAKE_C_COMPILER "/usr/bin/clang-22" CACHE FILEPATH "" FORCE)
+          set(CMAKE_CXX_FLAGS_INIT "-stdlib=libc++")
+          set(CMAKE_EXPERIMENTAL_CXX_IMPORT_STD "$IMPORT_STD_UUID")
           EOF
 
       - name: Configure
