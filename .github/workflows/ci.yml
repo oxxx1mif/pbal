@@ -52,8 +52,16 @@ jobs:
           /usr/bin/clang++-22 --version
           cmake --version
 
+      - name: Create toolchain file
+        run: |
+          cat > toolchain.cmake << 'EOF'
+          set(CMAKE_CXX_COMPILER /usr/bin/clang++-22)
+          set(CMAKE_C_COMPILER /usr/bin/clang-22)
+          set(CMAKE_EXPERIMENTAL_CXX_MODULE_CMAKE_API aa1f7df0f8886f036a0a44994f6e65d6)
+          EOF
+
       - name: Configure
-        run: cmake --preset=${{ matrix.preset.name }} -DCMAKE_CXX_COMPILER=/usr/bin/clang++-22 -DCMAKE_C_COMPILER=/usr/bin/clang-22 -DCMAKE_EXPERIMENTAL_CXX_MODULE_CMAKE_API=aa1f7df0f8886f036a0a44994f6e65d6
+        run: cmake --preset=${{ matrix.preset.name }} -DCMAKE_TOOLCHAIN_FILE=toolchain.cmake
 
       - name: Build
         run: cmake --build --preset=${{ matrix.preset.name }}
