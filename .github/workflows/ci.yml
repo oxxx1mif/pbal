@@ -54,15 +54,24 @@ jobs:
 
       - name: Create toolchain file
         run: |
-          CMAKE_ROOT=$(cmake --system-information | grep 'CMAKE_ROOT' | awk -F'"' '{print $2}')
-          IMPORT_STD_UUID=$(grep -A 5 'CMAKE_EXPERIMENTAL_CXX_IMPORT_STD' "$CMAKE_ROOT/Help/dev/experimental.rst" | grep -oE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' | head -n 1)
-          echo "Detected UUID: $IMPORT_STD_UUID"
-
-          cat > toolchain.cmake << EOF
+          cat > toolchain.cmake << 'EOF'
           set(CMAKE_CXX_COMPILER "/usr/bin/clang++-22" CACHE FILEPATH "" FORCE)
           set(CMAKE_C_COMPILER "/usr/bin/clang-22" CACHE FILEPATH "" FORCE)
-          set(CMAKE_CXX_FLAGS_INIT "-stdlib=libc++")
-          set(CMAKE_EXPERIMENTAL_CXX_IMPORT_STD "$IMPORT_STD_UUID")
+          set(CMAKE_CXX_FLAGS_INIT "-stdlib=libc++" CACHE STRING "" FORCE)
+
+          if(CMAKE_VERSION VERSION_LESS "3.31.8")
+            set(_import_std_uuid "0e5b6991-d74f-4b3d-a41c-cf096e0b2508")
+          elseif(CMAKE_VERSION VERSION_LESS "4.0.0")
+            set(_import_std_uuid "d0edc3af-4c50-42ea-a356-e2862fe7a444")
+          elseif(CMAKE_VERSION VERSION_LESS "4.0.3")
+            set(_import_std_uuid "a9e1cf81-9932-4810-974b-6eccaf14e457")
+          elseif(CMAKE_VERSION VERSION_LESS "4.3.0")
+            set(_import_std_uuid "d0edc3af-4c50-42ea-a356-e2862fe7a444")
+          else()
+            set(_import_std_uuid "451f2fe2-a8a2-47c3-bc32-94786d8fc91b")
+          endif()
+
+          set(CMAKE_EXPERIMENTAL_CXX_IMPORT_STD "${_import_std_uuid}" CACHE STRING "" FORCE)
           EOF
 
       - name: Configure
