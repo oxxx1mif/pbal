@@ -169,4 +169,19 @@ static_assert(RNS_MAX_LOG2_N <= PRIME_998244353.max_log2_n &&
               RNS_MAX_LOG2_N <= PRIME_1004535809.max_log2_n &&
               RNS_MAX_LOG2_N <= PRIME_469762049.max_log2_n);
 static_assert(RNS_MODULI_PRODUCT > (__uint128_t{1} << 88U));
+
+// TODO:
+/**
+ * @brief (a + b) mod p
+ * @param a first operand (0 <= a < mod.p)
+ * @param b second operand (0 <= b < mod.p)
+ * @param mod validated prime modulus
+ * @return canonical sum in [0, mod.p - 1]
+ */
+constexpr std::uint32_t mod_add(std::uint32_t a, std::uint32_t b,
+                                Modulus mod) noexcept {
+  // TODO: fix
+  // assert(PrimeSpec::mod_is_valid(mod));
+  // assert(a < mod.p && b < mod.p);
+}
 }  // namespace pbal::math
