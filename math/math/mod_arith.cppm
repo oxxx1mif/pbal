@@ -1,20 +1,15 @@
-/*
-  Copyright 2026 Gleb Obitotsky
-
-  Licensed under the Apache License, Version 2.0 (the "License");
-  you may not use this file except in compliance with the License.
-  You may obtain a copy of the License at
-
-  http://www.apache.org/licenses/LICENSE-2.0
-
-  Unless required by applicable law or agreed to in writing, software
-  distributed under the License is distributed on an "AS IS" BASIS,
-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-  See the License for the specific language governing permissions and
-  limitations under the License.
- */
-
+//-----------------------------------------------------------------------------
+//
+// Source code for PBAL
+// Copyright (c) Gleb Obitotsky 2026
+// SPDX-License-Identifier: Apache-2.0
+// See the "license.txt" file
+//
+//-----------------------------------------------------------------------------
+//
 // math/math/mod_arith.cppm
+//
+//----------------------------------------------------------------------------
 
 module;
 
@@ -36,21 +31,41 @@ inline constexpr std::uint32_t MOD_MAX_VAL = (1U << MOD_MAX_BITS);
 inline constexpr std::uint32_t MOD_MIN_VAL = 3U;
 
 struct alignas(16) Modulus {
-  std::uint64_t mu;     ///< floor(2^64 / p)
-  std::uint32_t p;      ///< (p < 2^30)
-  std::uint32_t two_p;  ///< (p * 2)
+  std::uint64_t mu;    ///< floor(2^64 / p)
+  std::uint32_t p;     ///< (p < 2^30)
+  std::uint32_t two_p; ///< (p * 2)
 
   /**
    * @brief Modulus constructor
    * @param prime_val a prime number (prime_val > 0 and prime_val < MOD_MAX_VAL)
    */
-  [[nodiscard]] static consteval Modulus make(
-      std::uint32_t prime_val) noexcept {
+  [[nodiscard]] static consteval Modulus
+  make(std::uint32_t prime_val) noexcept {
     return Modulus{
         .mu = static_cast<std::uint64_t>((__uint128_t{1} << 64U) / prime_val),
         .p = prime_val,
         .two_p = prime_val * 2U,
     };
+  }
+
+  [[nodiscard]] inline constexpr bool mod_is_valid() const noexcept {
+    if (p < MOD_MIN_VAL || p >= MOD_MAX_VAL) {
+      return false;
+    }
+
+    if ((p & 1U) == 0U) {
+      return false;
+    }
+    if (two_p != p * 2U) {
+      return false;
+    }
+
+    constexpr __uint128_t TWO_POW_64 = __uint128_t{1} << 64U;
+    const auto p_wide = static_cast<__uint128_t>(p);
+    const auto mu_wide = static_cast<__uint128_t>(mu);
+
+    return (mu_wide * p_wide <= TWO_POW_64) &&
+           ((mu_wide + 1U) * p_wide > TWO_POW_64);
   }
 };
 
@@ -61,16 +76,16 @@ static_assert(offsetof(Modulus, p) == 8);
 static_assert(offsetof(Modulus, two_p) == 12);
 
 struct alignas(8) NttRoot {
-  std::uint32_t zeta;        ///< root of unity modulo p
-  std::uint32_t zeta_prime;  /// floor(zeta * 2^32 / p)
+  std::uint32_t zeta;       ///< root of unity modulo p
+  std::uint32_t zeta_prime; /// floor(zeta * 2^32 / p)
 
   /**
    * @brief NttRoot constructor
    * @param zeta_val root of unity (0 <= zeta_val < prime_val)
    * @param prime_val prime modulus (p > 0)
    */
-  [[nodiscard]] static consteval NttRoot make(
-      std::uint32_t zeta_val, std::uint32_t prime_val) noexcept {
+  [[nodiscard]] static consteval NttRoot
+  make(std::uint32_t zeta_val, std::uint32_t prime_val) noexcept {
     return NttRoot{
         .zeta = zeta_val,
         .zeta_prime = static_cast<std::uint32_t>(
@@ -85,9 +100,9 @@ static_assert(offsetof(NttRoot, zeta) == 0);
 static_assert(offsetof(NttRoot, zeta_prime) == 4);
 
 struct PrimeSpec {
-  Modulus mod;               ///< modulus data
-  std::uint32_t g;           ///< primitive root modulo p
-  std::uint32_t max_log2_n;  ///< 2^(max_log2_n + 1) | (p - 1)
+  Modulus mod;              ///< modulus data
+  std::uint32_t g;          ///< primitive root modulo p
+  std::uint32_t max_log2_n; ///< 2^(max_log2_n + 1) | (p - 1)
 
   /**
    * @brief PrimeSpec constructor
@@ -96,9 +111,9 @@ struct PrimeSpec {
    * @param max_log2_n_val max log2(N) such that 2^(max_log2_n_val + 1) | (p -
    * 1)
    */
-  [[nodiscard]] static consteval PrimeSpec make(
-      std::uint32_t prime_val, std::uint32_t g_val,
-      std::uint32_t max_log2_n_val) noexcept {
+  [[nodiscard]] static consteval PrimeSpec
+  make(std::uint32_t prime_val, std::uint32_t g_val,
+       std::uint32_t max_log2_n_val) noexcept {
     return PrimeSpec{
         .mod = Modulus::make(prime_val),
         .g = g_val,
@@ -107,13 +122,7 @@ struct PrimeSpec {
   }
 
   [[nodiscard]] constexpr bool mod_is_valid() const noexcept {
-    if (mod.p < MOD_MIN_VAL || mod.p >= MOD_MAX_VAL) {
-      return false;
-    }
-    if ((mod.p & 1U) == 0U) {
-      return false;
-    }
-    if (mod.two_p != mod.p * 2U) {
+    if (!mod.mod_is_valid()) {
       return false;
     }
     if (((mod.p - 1U) % (1U << (max_log2_n + 1U))) != 0U) {
@@ -122,13 +131,7 @@ struct PrimeSpec {
     if (g < 2U || g >= mod.p) {
       return false;
     }
-
-    constexpr __uint128_t TWO_POW_64 = __uint128_t{1} << 64U;
-    const auto p_wide = static_cast<__uint128_t>(mod.p);
-    const auto mu_wide = static_cast<__uint128_t>(mod.mu);
-
-    return (mu_wide * p_wide <= TWO_POW_64) &&
-           ((mu_wide + 1U) * p_wide > TWO_POW_64);
+    return true;
   }
 };
 
@@ -170,7 +173,6 @@ static_assert(RNS_MAX_LOG2_N <= PRIME_998244353.max_log2_n &&
               RNS_MAX_LOG2_N <= PRIME_469762049.max_log2_n);
 static_assert(RNS_MODULI_PRODUCT > (__uint128_t{1} << 88U));
 
-// TODO:
 /**
  * @brief (a + b) mod p
  * @param a first operand (0 <= a < mod.p)
@@ -180,8 +182,22 @@ static_assert(RNS_MODULI_PRODUCT > (__uint128_t{1} << 88U));
  */
 constexpr std::uint32_t mod_add(std::uint32_t a, std::uint32_t b,
                                 Modulus mod) noexcept {
-  // TODO: fix
-  // assert(PrimeSpec::mod_is_valid(mod));
-  // assert(a < mod.p && b < mod.p);
+  assert(mod.mod_is_valid());
+  assert(a < mod.p && b < mod.p);
+
+  std::uint32_t sum = 0U;
+  [[maybe_unused]] const bool overflow = ckd_add(&sum, a, b);
+  assert(!overflow);
+
+  std::uint32_t res = 0U;
+  const bool borrow = ckd_sub(&res, sum, mod.p);
+  const std::uint32_t mask = 0U - static_cast<std::uint32_t>(borrow);
+  const std::uint32_t out = res + (mod.p & mask);
+
+  assert(out == static_cast<std::uint32_t>((static_cast<std::uint64_t>(a) +
+                                            static_cast<std::uint64_t>(b)) %
+                                           mod.p));
+
+  return out;
 }
-}  // namespace pbal::math
+} // namespace pbal::math
