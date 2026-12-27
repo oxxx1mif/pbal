@@ -78,17 +78,17 @@ static_assert(offsetof(Modulus, two_p) == 12);
 
 struct alignas(8) NttRoot {
   std::uint32_t zeta{};       ///< root of unity modulo p
-  std::uint32_t zeta_prime{}; /// floor(zeta * 2^32 / p)
+  std::uint32_t zeta_prime{}; ///< floor(zeta * 2^32 / p)
 
   /**
    * @brief NttRoot constructor
-   * @param zeta_val root of unity (0 <= zeta_val < prime_val)
+   * @param zeta_val root of unity (0 <= zeta_val < mod.p)
    * @param mod prime modulus structure
    */
   consteval NttRoot(std::uint32_t zeta_val, Modulus mod) noexcept
       : zeta{zeta_val},
-        zeta_prime{static_cast<std::uint32_t>(
-            static_cast<std::uint64_t>((zeta_val) << 32U) / mod.p)} {
+        zeta_prime{static_cast<std::uint32_t>((
+            static_cast<std::uint64_t>(zeta_val) << 32U) / mod.p)} {
     assert(mod.is_valid() && "Invalid mod");
     assert(zeta_val < mod.p && "Root of unity must be canonical (<p)");
   }
