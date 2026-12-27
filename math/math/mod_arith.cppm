@@ -83,7 +83,7 @@ struct alignas(8) NttRoot {
   /**
    * @brief NttRoot constructor
    * @param zeta_val root of unity (0 <= zeta_val < prime_val)
-   * @param prime_val prime modulus (p > 0)
+   * @param mod
    */
   consteval NttRoot(std::uint32_t zeta_val, Modulus mod) noexcept
       : zeta{zeta_val},
