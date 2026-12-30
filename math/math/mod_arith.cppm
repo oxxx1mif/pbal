@@ -13,10 +13,12 @@
 
 module;
 
-//#include <stdckdint.h>
+#include <stdckdint.h>
 
 #include <cassert>
+#include <concepts>
 #include <cstddef>
+#include <type_traits>
 //#include <type_traits>
 
 export module pbal.math.mod_arith;
@@ -138,6 +140,32 @@ static_assert(alignof(PrimeSpec) == 16);
 static_assert(std::is_trivially_copyable_v<PrimeSpec>);
 static_assert(offsetof(PrimeSpec, g) == 16);
 static_assert(offsetof(PrimeSpec, max_log2_n) == 20);
+
+template<typename T>
+concept ModWorld = std::unsigned_integral<T> && !std::same_as<T, bool>;
+
+template<typename M>
+concept ModulusSpace = requires(const M& m) {
+  {m.p} -> std::convertible_to<std::uint32_t>;
+  {m.is_valid} -> std::convertible_to<bool>;
+};
+
+template<ModulusSpace M = Modulus, ModWorld T = std::uint32_t>
+[[nodiscard]] constexpr T mod_add(T a, T b, const M& mod) noexcept {
+  assert(mod.is_valid());
+  assert(a < mod.p && b < mod.p);
+
+  T p = static_cast<T>(mod.p);
+
+  T sum{};
+  [[maybe_unused]] const bool overflow = ckd_add(&sum, a, b);
+  assert(!overflow);
+
+  T res{};
+  const bool borrow = ckd_sub(&res, sum, p);
+  const T mask = static_cast<T>(0) - static_cast<T>(borrow);
+  return static_cast<T>(res + (p & mask));
+}
 
 // TODO:
 
